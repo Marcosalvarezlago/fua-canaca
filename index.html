@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a0033">
+<title>¡FUA! La Aventura del Kanaka</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    background: #0a0018;
+    overflow: hidden;
+    font-family: "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+    color: #fff;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #game-wrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: absolute;
+    top: 10px; left: 10px; right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+    font-size: clamp(14px, 3.5vw, 22px);
+    z-index: 5;
+  }
+  #peda-wrap {
+    width: min(45vw, 260px);
+  }
+  #peda-label { font-size: 0.75em; letter-spacing: 1px; }
+  #peda-bar {
+    height: 16px;
+    border: 3px solid #fff;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.4);
+    overflow: hidden;
+    box-shadow: 0 0 8px rgba(255,0,255,0.6);
+  }
+  #peda-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#ffe600,#ff7b00,#ff008c,#c400ff);
+    transition: width 0.15s;
+  }
+  #score { text-align: right; }
+  #fua-status {
+    font-size: 0.7em;
+    color: #ffe600;
+    text-align: right;
+    min-height: 1em;
+  }
+
+  /* ---------- Touch controls ---------- */
+  #touch {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    display: none;
+  }
+  .btn {
+    position: absolute;
+    bottom: 22px;
+    width: 74px; height: 74px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    border: 3px solid rgba(255,255,255,0.6);
+    color: #fff;
+    font-size: 30px;
+    font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: auto;
+    backdrop-filter: blur(3px);
+    box-shadow: 0 0 12px rgba(255,0,255,0.4);
+    transition: transform 0.05s, background 0.05s;
+  }
+  .btn:active, .btn.pressed { transform: scale(0.9); background: rgba(255,0,200,0.4); }
+  #btn-left  { left: 18px; }
+  #btn-right { left: 104px; }
+  #btn-jump  { right: 18px; background: rgba(0,200,255,0.18); }
+  #btn-fua   { right: 104px; background: rgba(255,220,0,0.22); font-size: 20px; letter-spacing: 1px; }
+
+  /* ---------- Screens (menu / win / lose) ---------- */
+  .screen {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 18px;
+    background: radial-gradient(circle at 50% 40%, rgba(80,0,120,0.55), rgba(5,0,20,0.9));
+    backdrop-filter: blur(2px);
+  }
+  .hidden { display: none !important; }
+  .title {
+    font-size: clamp(34px, 9vw, 74px);
+    font-weight: 900;
+    line-height: 0.95;
+    text-shadow: 4px 4px 0 #ff008c, 8px 8px 0 #00e5ff;
+    animation: wobble 2.5s ease-in-out infinite;
+  }
+  .subtitle { font-size: clamp(15px, 4vw, 24px); opacity: 0.95; max-width: 620px; }
+  .credit { font-size: clamp(12px, 3vw, 16px); opacity: 0.7; }
+  @keyframes wobble {
+    0%,100% { transform: rotate(-2deg) scale(1); }
+    50%     { transform: rotate(2deg) scale(1.04); }
+  }
+  .play-btn {
+    margin-top: 8px;
+    padding: 16px 40px;
+    font-size: clamp(20px, 5vw, 30px);
+    font-weight: 900;
+    font-family: inherit;
+    color: #1a0033;
+    background: linear-gradient(90deg,#ffe600,#ff7b00,#ff008c);
+    border: 4px solid #fff;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #a00060, 0 0 30px rgba(255,0,200,0.7);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #a00060, 0 0 30px rgba(255,0,200,0.7); }
+  .hint {
+    font-size: clamp(12px, 3vw, 16px);
+    opacity: 0.85;
+    max-width: 560px;
+    line-height: 1.5;
+  }
+  .hint b { color: #ffe600; }
+  .emojis { font-size: clamp(30px, 8vw, 54px); }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="peda-wrap">
+      <div id="peda-label">🍺 NIVEL DE PEDA</div>
+      <div id="peda-bar"><div id="peda-fill"></div></div>
+      <div id="fua-status"></div>
+    </div>
+    <div>
+      <div id="score">🌵 0</div>
+    </div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch">
+    <div id="btn-left"  class="btn">◀</div>
+    <div id="btn-right" class="btn">▶</div>
+    <div id="btn-fua"   class="btn">FUA</div>
+    <div id="btn-jump"  class="btn">⤴</div>
+  </div>
+
+  <!-- Start menu -->
+  <div id="menu" class="screen">
+    <div class="emojis">🌵🍺🤠✨</div>
+    <div class="title">¡FUA!</div>
+    <div class="subtitle">La Aventura del Kanaka<br><small>Miguel Ángel Gamitano Uribe</small></div>
+    <button id="start" class="play-btn">JUGAR</button>
+    <div class="hint">
+      Corre, salta y grita <b>¡FUA!</b> como el hombre del Fua.<br>
+      Junta <b>chelas y tequila</b> para llenar el <b>Nivel de Peda</b>.<br>
+      Cuando se llene… entras en <b>MODO FUA</b> 🌈 y ¡vuelas!<br>
+      Esquiva a <b>El Crudo</b> y llega a la <b>piñata</b>.
+    </div>
+    <div class="credit">🖥️ Hecho con Claude Code</div>
+  </div>
+
+  <!-- Win / Lose -->
+  <div id="end" class="screen hidden">
+    <div id="end-emoji" class="emojis">🎉</div>
+    <div id="end-title" class="title" style="font-size:clamp(28px,7vw,56px)">¡GANASTE!</div>
+    <div id="end-msg" class="subtitle"></div>
+    <button id="restart" class="play-btn">OTRA VEZ</button>
+    <div class="credit">Comparte por WhatsApp 📲 y reta a tus amigos</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   ¡FUA! La Aventura del Kanaka
+   Plataformas 2D psicodélico — un solo archivo, sin dependencias.
+   ============================================================ */
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// Virtual resolution (world is drawn at this size, then scaled to screen)
+const VW = 800, VH = 450;
+let scale = 1, offsetX = 0, offsetY = 0;
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = window.innerWidth, ch = window.innerHeight;
+  canvas.width = cw * dpr;
+  canvas.height = ch * dpr;
+  canvas.style.width = cw + "px";
+  canvas.style.height = ch + "px";
+  // fit VWxVH into screen keeping aspect ratio (letterbox)
+  scale = Math.min(cw / VW, ch / VH);
+  offsetX = (cw - VW * scale) / 2;
+  offsetY = (ch - VH * scale) / 2;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+/* ---------------- Input ---------------- */
+const keys = { left:false, right:false, jump:false, fua:false };
+let jumpQueued = false, fuaQueued = false;
+
+const keyMap = {
+  ArrowLeft:"left", KeyA:"left",
+  ArrowRight:"right", KeyD:"right",
+  ArrowUp:"jump", KeyW:"jump", Space:"jump",
+  KeyF:"fua", ShiftLeft:"fua", ShiftRight:"fua"
+};
+window.addEventListener("keydown", e => {
+  const a = keyMap[e.code];
+  if (!a) return;
+  e.preventDefault();
+  if (a === "jump" && !keys.jump) jumpQueued = true;
+  if (a === "fua" && !keys.fua) fuaQueued = true;
+  keys[a] = true;
+  ensureAudio();
+});
+window.addEventListener("keyup", e => {
+  const a = keyMap[e.code];
+  if (!a) return;
+  keys[a] = false;
+});
+
+// Touch buttons
+function bindBtn(id, action) {
+  const el = document.getElementById(id);
+  const down = e => {
+    e.preventDefault();
+    if (action === "jump" && !keys.jump) jumpQueued = true;
+    if (action === "fua" && !keys.fua) fuaQueued = true;
+    keys[action] = true;
+    el.classList.add("pressed");
+    ensureAudio();
+  };
+  const up = e => { e.preventDefault(); keys[action] = false; el.classList.remove("pressed"); };
+  el.addEventListener("touchstart", down, {passive:false});
+  el.addEventListener("touchend", up, {passive:false});
+  el.addEventListener("touchcancel", up, {passive:false});
+  el.addEventListener("mousedown", down);
+  el.addEventListener("mouseup", up);
+  el.addEventListener("mouseleave", up);
+}
+bindBtn("btn-left","left");
+bindBtn("btn-right","right");
+bindBtn("btn-jump","jump");
+bindBtn("btn-fua","fua");
+
+// Show touch controls on touch devices
+if (("ontouchstart" in window) || navigator.maxTouchPoints > 0) {
+  document.getElementById("touch").style.display = "block";
+}
+
+/* ---------------- Audio (Web Audio, no files) ---------------- */
+let actx = null, muted = false;
+function ensureAudio() {
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ actx = null; }
+  }
+  if (actx && actx.state === "suspended") actx.resume();
+}
+function beep(freq, dur, type="square", vol=0.15) {
+  if (!actx || muted) return;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.value = vol;
+  o.connect(g); g.connect(actx.destination);
+  const t = actx.currentTime;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.start(t); o.stop(t + dur);
+}
+function sfxJump(){ beep(520,0.12,"square"); beep(760,0.10,"square",0.08); }
+function sfxCoin(){ beep(880,0.06,"square"); setTimeout(()=>beep(1180,0.10,"square"),50); }
+function sfxFua(){ // descending slur like a "fuaaa"
+  if(!actx||muted) return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type="sawtooth"; o.connect(g); g.connect(actx.destination);
+  const t=actx.currentTime;
+  o.frequency.setValueAtTime(660,t);
+  o.frequency.exponentialRampToValueAtTime(180,t+0.35);
+  g.gain.setValueAtTime(0.22,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.4);
+  o.start(t); o.stop(t+0.4);
+}
+function sfxHurt(){ beep(200,0.3,"sawtooth",0.2); }
+function sfxWin(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.2,"square"),i*140)); }
+
+/* ---------------- Level ---------------- */
+const GROUND_Y = 380;      // top of the ground band
+const LEVEL_W = 5600;
+const GRAV = 0.62, MOVE = 3.4, MOVE_FUA = 4.6, JUMP_V = -12.5, JUMP_FUA = -11;
+
+// Platforms: {x,y,w,h}
+const platforms = [];
+function addGround(x, w){ platforms.push({x, y:GROUND_Y, w, h:VH-GROUND_Y+40, ground:true}); }
+// ground segments with gaps
+addGround(0, 900);
+addGround(1050, 700);
+addGround(1900, 1000);
+addGround(3050, 650);
+addGround(3850, 700);
+addGround(4700, 900);
+// floating platforms {x,y,w}
+[
+  [500,300,120],[720,230,120],[980,300,110],
+  [1250,290,120],[1500,220,140],[1780,300,120],
+  [2200,300,140],[2450,240,120],[2700,300,130],[2950,250,110],
+  [3200,290,120],[3450,220,130],[3700,300,120],
+  [4050,290,130],[4300,230,120],[4550,300,120],
+  [4850,270,120],[5100,220,140]
+].forEach(([x,y,w]) => platforms.push({x, y, w, h:22}));
+
+// Collectibles (chelas / tequila): {x,y,type,got}
+const drinks = [];
+function drink(x,y,type){ drinks.push({x,y,type,got:false,bob:Math.random()*Math.PI*2}); }
+drink(540,260,"beer"); drink(760,190,"beer"); drink(1020,260,"tequila");
+drink(1300,250,"beer"); drink(1540,180,"tequila"); drink(1820,260,"beer");
+drink(2240,260,"beer"); drink(2490,200,"tequila"); drink(2740,260,"beer"); drink(2990,210,"tequila");
+drink(3250,250,"beer"); drink(3490,180,"tequila"); drink(3740,260,"beer");
+drink(4090,250,"tequila"); drink(4340,190,"beer"); drink(4590,260,"tequila");
+drink(4890,230,"beer"); drink(5150,180,"tequila");
+// ground-level drinks
+drink(300,340,"beer"); drink(1150,340,"beer"); drink(2050,340,"tequila");
+drink(3150,340,"beer"); drink(3950,340,"tequila"); drink(4800,340,"beer");
+
+// Enemies "El Crudo": patrol between x..x+range on ground
+const enemies = [];
+function crudo(x, range){ enemies.push({x, y:GROUND_Y-38, w:40, h:38, x0:x, x1:x+range, dir:1, spd:1.1+Math.random()*0.6, wob:Math.random()*6}); }
+crudo(650,200); crudo(1200,180); crudo(2050,260); crudo(2350,200);
+crudo(3200,200); crudo(3600,120); crudo(4100,250); crudo(4750,220); crudo(5050,180);
+
+// Meme signs (NPC billboards)
+const signs = [
+  {x:220, y:GROUND_Y-96, text:"¡FUA!", who:"El Hombre del Fua"},
+  {x:2000, y:GROUND_Y-96, text:"Lore,\nya no\ntomes", who:"Lore"},
+  {x:4650, y:GROUND_Y-96, text:"¡Casi!", who:""}
+];
+
+// Goal piñata
+const goal = { x: LEVEL_W-260, y: GROUND_Y-150, w:70, h:90 };
+
+/* ---------------- Player ---------------- */
+const player = {
+  x:60, y:GROUND_Y-46, w:34, h:46,
+  vx:0, vy:0, onGround:false, face:1,
+  runAnim:0, jumps:0
+};
+
+let state = "menu";     // menu | play | win | lose
+let score = 0;
+let peda = 0;           // 0..100
+const PEDA_MAX = 100;
+let fuaMode = false, fuaTimer = 0;   // MODO FUA (psychedelic + fly)
+let fuaShout = 0;        // frames remaining of active FUA shout
+let camX = 0;
+let shake = 0;
+let hue = 0;             // global color cycle
+let t = 0;               // frame counter
+const particles = [];
+
+function spawnParticles(x,y,color,n,spread=4){
+  for(let i=0;i<n;i++){
+    particles.push({
+      x, y,
+      vx:(Math.random()-0.5)*spread,
+      vy:(Math.random()-0.5)*spread - 1,
+      life:1, color,
+      size:2+Math.random()*4
+    });
+  }
+}
+
+/* ---------------- Reset / start ---------------- */
+function resetGame() {
+  player.x=60; player.y=GROUND_Y-46; player.vx=0; player.vy=0;
+  player.onGround=false; player.face=1; player.jumps=0;
+  score=0; peda=0; fuaMode=false; fuaTimer=0; fuaShout=0; camX=0; shake=0;
+  particles.length=0;
+  drinks.forEach(d=>d.got=false);
+  enemies.forEach(e=>{ e.dead=false; e.dir=1; e.x=e.x0; });
+  updateHUD();
+}
+
+function startGame() {
+  ensureAudio();
+  resetGame();
+  state = "play";
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("hud").classList.remove("hidden");
+}
+function endGame(win) {
+  state = win ? "win" : "lose";
+  document.getElementById("hud").classList.add("hidden");
+  const end = document.getElementById("end");
+  document.getElementById("end-emoji").textContent = win ? "🎉🌵🍺" : "🥴💀";
+  document.getElementById("end-title").textContent = win ? "¡GANASTE, COMPADRE!" : "¡TE DIO LA CRUDA!";
+  document.getElementById("end-msg").innerHTML = win
+    ? `Rompiste la piñata con <b>${score}</b> puntos. 🌈<br>El Kanaka es leyenda.`
+    : `El Crudo te tumbó con <b>${score}</b> puntos.<br>¡Échale otra, no seas rajón!`;
+  end.classList.remove("hidden");
+  if (win) sfxWin(); else sfxHurt();
+}
+
+document.getElementById("start").addEventListener("click", startGame);
+document.getElementById("restart").addEventListener("click", startGame);
+
+function updateHUD(){
+  document.getElementById("peda-fill").style.width = peda + "%";
+  document.getElementById("score").textContent = "🌵 " + score;
+  const st = document.getElementById("fua-status");
+  st.textContent = fuaMode ? "🌈 ¡MODO FUA! (¡VUELA!)" : (peda>=PEDA_MAX?"¡DALE AL FUA!":"");
+}
+
+/* ---------------- Physics helpers ---------------- */
+function rectsOverlap(a,b){
+  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+}
+
+/* ---------------- Update ---------------- */
+function update() {
+  t++;
+  hue = (hue + (fuaMode?4:1.2)) % 360;
+  if (shake>0) shake*=0.85;
+  if (fuaShout>0) fuaShout--;
+
+  // particles
+  for (let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.life-=0.02;
+    if (p.life<=0) particles.splice(i,1);
+  }
+
+  if (state !== "play") return;
+
+  const speed = fuaMode ? MOVE_FUA : MOVE;
+
+  // horizontal
+  if (keys.left)  { player.vx = -speed; player.face=-1; }
+  else if (keys.right) { player.vx = speed; player.face=1; }
+  else player.vx *= 0.7;
+
+  // jump / fly
+  if (fuaMode) {
+    // FUA MODE = flap flight
+    if (jumpQueued || (keys.jump && player.vy>0.5)) {
+      player.vy = JUMP_FUA;
+      if (jumpQueued) { sfxJump(); spawnParticles(player.x+player.w/2, player.y+player.h, `hsl(${hue},100%,60%)`,6); }
+    }
+  } else {
+    const maxJumps = 1;
+    if (jumpQueued && player.jumps < maxJumps) {
+      player.vy = JUMP_V;
+      player.jumps++;
+      player.onGround=false;
+      sfxJump();
+      spawnParticles(player.x+player.w/2, player.y+player.h, "#fff",5);
+    }
+  }
+  jumpQueued=false;
+
+  // FUA shout (attack): available anytime peda>0; big blast if peda full -> enters MODO FUA
+  if (fuaQueued) {
+    fuaQueued=false;
+    doFua();
+  }
+
+  // gravity
+  player.vy += GRAV * (fuaMode?0.55:1);
+  if (player.vy > 14) player.vy = 14;
+
+  player.x += player.vx;
+  player.y += player.vy;
+
+  // world bounds
+  if (player.x < 0) player.x = 0;
+  if (player.x + player.w > LEVEL_W) player.x = LEVEL_W - player.w;
+
+  // platform collisions
+  player.onGround=false;
+  for (const pl of platforms) {
+    if (rectsOverlap(player, pl)) {
+      const prevBottom = player.y - player.vy + player.h;
+      // landing from above
+      if (player.vy >= 0 && prevBottom <= pl.y + 8) {
+        player.y = pl.y - player.h;
+        player.vy = 0;
+        player.onGround = true;
+        player.jumps = 0;
+      } else if (player.vy < 0 && !pl.ground && (player.y - player.vy) >= pl.y + pl.h - 4) {
+        // bonk head on floating platform
+        player.y = pl.y + pl.h;
+        player.vy = 1;
+      } else if (pl.ground) {
+        // pushed onto ground surface
+        if (player.y + player.h > pl.y && player.vy >= 0) {
+          player.y = pl.y - player.h; player.vy = 0; player.onGround = true; player.jumps=0;
+        }
+      }
+    }
+  }
+
+  // fell in a gap
+  if (player.y > VH + 120) return endGame(false);
+
+  // run animation
+  if (Math.abs(player.vx) > 0.4 && player.onGround) player.runAnim += 0.3;
+  else player.runAnim = 0;
+
+  // drinks
+  for (const d of drinks) {
+    if (d.got) continue;
+    d.bob += 0.08;
+    if (Math.abs((player.x+player.w/2)-(d.x)) < 26 && Math.abs((player.y+player.h/2)-(d.y)) < 30) {
+      d.got=true;
+      const pts = d.type==="tequila"?15:8;
+      score += pts;
+      peda = Math.min(PEDA_MAX, peda + (d.type==="tequila"?16:9));
+      sfxCoin();
+      spawnParticles(d.x, d.y, d.type==="tequila"?"#ffe600":"#ffcf40", 12, 6);
+      updateHUD();
+      if (peda >= PEDA_MAX && !fuaMode) {
+        document.getElementById("fua-status").textContent = "¡DALE AL FUA! 🌈";
+      }
+    }
+  }
+
+  // enemies
+  for (const e of enemies) {
+    if (e.dead) continue;
+    e.wob += 0.12;
+    e.x += e.dir * e.spd;
+    if (e.x < e.x0) { e.x=e.x0; e.dir=1; }
+    if (e.x > e.x1) { e.x=e.x1; e.dir=-1; }
+    const eb = {x:e.x, y:e.y, w:e.w, h:e.h};
+    if (rectsOverlap(player, eb)) {
+      // stomp?
+      if (player.vy > 1 && (player.y + player.h - player.vy) <= e.y + 12) {
+        e.dead=true; player.vy = JUMP_V*0.6; score+=10;
+        sfxCoin(); spawnParticles(e.x+e.w/2, e.y, "#7CFC00", 14, 6);
+        updateHUD();
+      } else if (fuaMode) {
+        e.dead=true; score+=10; spawnParticles(e.x+e.w/2,e.y,`hsl(${hue},100%,60%)`,14,7); updateHUD();
+      } else {
+        return endGame(false);
+      }
+    }
+  }
+
+  // FUA shout blast hits nearby enemies
+  if (fuaShout > 0) {
+    const cx = player.x + player.w/2 + player.face*40;
+    for (const e of enemies) {
+      if (e.dead) continue;
+      if (Math.abs((e.x+e.w/2)-cx) < 90 && Math.abs(e.y-player.y) < 80) {
+        e.dead=true; score+=10;
+        spawnParticles(e.x+e.w/2,e.y,`hsl(${(hue+120)%360},100%,60%)`,14,7);
+        updateHUD();
+      }
+    }
+  }
+
+  // MODO FUA timer
+  if (fuaMode) {
+    fuaTimer--;
+    if (fuaTimer <= 0) { fuaMode=false; updateHUD(); }
+  }
+
+  // goal (piñata)
+  if (rectsOverlap(player, goal)) {
+    score += 50 + Math.round(peda);
+    spawnParticles(goal.x+goal.w/2, goal.y+goal.h/2, `hsl(${hue},100%,60%)`, 40, 9);
+    updateHUD();
+    return endGame(true);
+  }
+
+  // camera
+  const targetCam = Math.max(0, Math.min(LEVEL_W - VW, player.x - VW*0.4));
+  camX += (targetCam - camX) * 0.12;
+}
+
+function doFua() {
+  sfxFua();
+  fuaShout = 14;
+  shake = 8;
+  spawnParticles(player.x+player.w/2 + player.face*30, player.y+player.h/2, `hsl(${hue},100%,60%)`, 20, 8);
+  // small hop
+  if (player.onGround) { player.vy = -5; player.onGround=false; }
+  // if peda full -> activate MODO FUA
+  if (peda >= PEDA_MAX && !fuaMode) {
+    fuaMode = true;
+    fuaTimer = 60*8;   // 8 seconds
+    peda = 0;
+    updateHUD();
+  }
+}
+
+/* ---------------- Rendering ---------------- */
+function draw() {
+  ctx.save();
+  // clear full screen (letterbox black)
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle = "#05000f";
+  ctx.fillRect(0,0,window.innerWidth,window.innerHeight);
+
+  // world transform: letterbox + scale + shake
+  const sx = (shake? (Math.random()-0.5)*shake : 0);
+  const sy = (shake? (Math.random()-0.5)*shake : 0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.translate(offsetX + sx, offsetY + sy);
+  ctx.scale(scale, scale);
+
+  // clip to virtual viewport
+  ctx.beginPath(); ctx.rect(0,0,VW,VH); ctx.clip();
+
+  drawBackground();
+
+  ctx.save();
+  ctx.translate(-camX, 0);
+
+  drawSigns();
+  drawPlatforms();
+  drawDrinks();
+  drawGoal();
+  drawEnemies();
+  drawPlayer();
+  drawParticles();
+
+  ctx.restore();
+
+  drawForegroundFX();
+  ctx.restore();
+}
+
+function drawBackground() {
+  // psychedelic sky gradient (cycling)
+  const g = ctx.createLinearGradient(0,0,0,VH);
+  const h1 = hue, h2 = (hue+80)%360, h3=(hue+170)%360;
+  const sat = fuaMode? "100%" : "70%";
+  g.addColorStop(0, `hsl(${h1}, ${sat}, ${fuaMode?45:22}%)`);
+  g.addColorStop(0.55, `hsl(${h2}, ${sat}, ${fuaMode?40:16}%)`);
+  g.addColorStop(1, `hsl(${h3}, ${sat}, ${fuaMode?35:10}%)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,VW,VH);
+
+  // trippy sun / spiral
+  ctx.save();
+  ctx.globalAlpha = fuaMode?0.5:0.28;
+  const sunX = 640, sunY = 120;
+  const rays = 14;
+  for (let i=0;i<rays;i++){
+    const a = (i/rays)*Math.PI*2 + t*0.01;
+    ctx.fillStyle = `hsl(${(hue+i*25)%360},100%,60%)`;
+    ctx.beginPath();
+    ctx.moveTo(sunX,sunY);
+    ctx.arc(sunX,sunY,300, a, a+ (Math.PI/rays));
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  // sun core
+  ctx.fillStyle = `hsl(${(hue+40)%360},100%,${fuaMode?75:65}%)`;
+  ctx.beginPath(); ctx.arc(640,120,44,0,Math.PI*2); ctx.fill();
+
+  // parallax hills (mountains) with cactus vibe
+  const layers=[{k:0.3,base:0.72,hh:120,l:26},{k:0.55,base:0.82,hh:90,l:20}];
+  layers.forEach((L,li)=>{
+    ctx.fillStyle = `hsl(${(hue+ (li?200:250))%360}, 55%, ${L.l}%)`;
+    ctx.beginPath();
+    ctx.moveTo(0,VH);
+    const off = -camX*L.k;
+    for(let x=-100;x<=VW+100;x+=40){
+      const wx = x - (off % 400);
+      const y = VH*L.base + Math.sin((x+off)*0.01 + li)*L.hh*0.4 - L.hh*0.3;
+      ctx.lineTo(wx, y);
+    }
+    ctx.lineTo(VW,VH); ctx.closePath(); ctx.fill();
+  });
+}
+
+function drawPlatforms() {
+  for (const pl of platforms) {
+    if (pl.x - camX > VW+50 || pl.x+pl.w - camX < -50) continue;
+    if (pl.ground) {
+      // ground band
+      const g = ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h);
+      g.addColorStop(0, `hsl(${(hue+30)%360},60%,42%)`);
+      g.addColorStop(1, `hsl(${(hue+30)%360},70%,22%)`);
+      ctx.fillStyle=g;
+      ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+      // top stripe
+      ctx.fillStyle = `hsl(${(hue+90)%360},90%,55%)`;
+      ctx.fillRect(pl.x, pl.y, pl.w, 6);
+      // checker dots
+      ctx.fillStyle = "rgba(255,255,255,0.15)";
+      for (let x=pl.x+10; x<pl.x+pl.w; x+=40) ctx.fillRect(x, pl.y+16, 10, 10);
+    } else {
+      roundRect(pl.x, pl.y, pl.w, pl.h, 8);
+      const g = ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h);
+      g.addColorStop(0, `hsl(${(hue+150)%360},90%,60%)`);
+      g.addColorStop(1, `hsl(${(hue+150)%360},90%,40%)`);
+      ctx.fillStyle=g; ctx.fill();
+      ctx.lineWidth=3; ctx.strokeStyle="rgba(255,255,255,0.8)"; ctx.stroke();
+    }
+  }
+}
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function drawDrinks() {
+  for (const d of drinks) {
+    if (d.got) continue;
+    if (d.x - camX > VW+40 || d.x - camX < -40) continue;
+    const by = d.y + Math.sin(d.bob)*4;
+    ctx.save();
+    ctx.translate(d.x, by);
+    // glow
+    ctx.globalAlpha=0.5;
+    ctx.fillStyle = d.type==="tequila"?`hsl(${(hue+50)%360},100%,60%)`:"#ffcf40";
+    ctx.beginPath(); ctx.arc(0,0,16,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=1;
+    if (d.type==="beer") {
+      // beer can
+      ctx.fillStyle="#e0a400"; roundRect(-8,-14,16,26,3); ctx.fill();
+      ctx.fillStyle="#fff5cc"; ctx.fillRect(-8,-4,16,6);
+      ctx.fillStyle="#c00"; ctx.fillRect(-8,-11,16,3);
+      ctx.font="bold 8px sans-serif"; ctx.fillStyle="#7a1"; ctx.textAlign="center"; ctx.fillText("🍺",0,4);
+    } else {
+      // tequila bottle
+      ctx.fillStyle="#6cc04a"; roundRect(-6,-16,12,28,3); ctx.fill();
+      ctx.fillStyle="#3a7d1f"; ctx.fillRect(-3,-22,6,8);
+      ctx.fillStyle="#fff"; ctx.fillRect(-6,-4,12,7);
+      ctx.font="8px sans-serif"; ctx.fillStyle="#333"; ctx.textAlign="center"; ctx.fillText("T",0,2);
+    }
+    ctx.restore();
+  }
+}
+
+function drawEnemies() {
+  for (const e of enemies) {
+    if (e.dead) continue;
+    if (e.x - camX > VW+40 || e.x+e.w - camX < -40) continue;
+    ctx.save();
+    ctx.translate(e.x+e.w/2, e.y+e.h/2 + Math.sin(e.wob)*2);
+    // body: green hangover blob
+    ctx.fillStyle = fuaMode? `hsl(${(hue+180)%360},80%,50%)` : "#5b8c3a";
+    roundRect(-e.w/2,-e.h/2,e.w,e.h,10); ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,0.4)"; ctx.lineWidth=2; ctx.stroke();
+    // sick face: X eyes + wavy mouth
+    ctx.strokeStyle="#111"; ctx.lineWidth=2.5;
+    const ex=8;
+    ctx.beginPath();
+    ctx.moveTo(-ex-4,-8); ctx.lineTo(-ex+4,0); ctx.moveTo(-ex+4,-8); ctx.lineTo(-ex-4,0);
+    ctx.moveTo(ex-4,-8); ctx.lineTo(ex+4,0); ctx.moveTo(ex+4,-8); ctx.lineTo(ex-4,0);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8,10); ctx.quadraticCurveTo(0,4,8,10); ctx.stroke();
+    // green drip
+    ctx.fillStyle="#8fd14f"; ctx.beginPath(); ctx.arc(10,12,3,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawGoal() {
+  if (goal.x - camX > VW+80) return;
+  const g=goal;
+  ctx.save();
+  ctx.translate(g.x+g.w/2, g.y);
+  // string
+  ctx.strokeStyle="#fff"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,-g.y+GROUND_Y-260); ctx.lineTo(0,0); ctx.stroke();
+  // piñata body (star burst)
+  const spin = t*0.02;
+  for(let i=0;i<7;i++){
+    ctx.fillStyle=`hsl(${(hue+i*51)%360},90%,55%)`;
+    ctx.save();
+    ctx.rotate(spin + i*(Math.PI*2/7));
+    roundRect(-8,0,16,52,6); ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle=`hsl(${hue%360},90%,60%)`;
+  ctx.beginPath(); ctx.arc(0,44,30,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.font="bold 12px sans-serif"; ctx.textAlign="center";
+  ctx.fillText("META",0,48);
+  ctx.restore();
+}
+
+function drawSigns() {
+  for (const s of signs) {
+    if (s.x - camX > VW+80 || s.x - camX < -120) continue;
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    // post
+    ctx.fillStyle="#6b4423"; ctx.fillRect(-4,0,8,96);
+    // board
+    ctx.fillStyle=`hsl(${(hue+200)%360},60%,30%)`;
+    roundRect(-52,-46,104,60,8); ctx.fill();
+    ctx.lineWidth=3; ctx.strokeStyle="#ffe600"; ctx.stroke();
+    ctx.fillStyle="#ffe600"; ctx.textAlign="center"; ctx.font="bold 20px 'Comic Sans MS',sans-serif";
+    const lines = s.text.split("\n");
+    lines.forEach((ln,i)=> ctx.fillText(ln, 0, -20 + i*20 + (lines.length===1?12:0)));
+    if (s.who){ ctx.font="10px sans-serif"; ctx.fillStyle="#fff"; ctx.fillText("— "+s.who, 0, 26); }
+    ctx.restore();
+  }
+}
+
+function drawPlayer() {
+  const p=player;
+  ctx.save();
+  ctx.translate(p.x+p.w/2, p.y+p.h/2);
+  ctx.scale(p.face, 1);
+
+  // FUA aura
+  if (fuaMode) {
+    ctx.globalAlpha=0.6;
+    for(let i=3;i>=1;i--){
+      ctx.fillStyle=`hsl(${(hue+i*60)%360},100%,60%)`;
+      ctx.beginPath(); ctx.arc(0,0,p.w*0.7 + i*6 + Math.sin(t*0.3)*3,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  if (fuaShout>0) {
+    ctx.save();
+    ctx.globalAlpha = fuaShout/14;
+    ctx.fillStyle=`hsl(${hue},100%,60%)`;
+    ctx.beginPath(); ctx.arc(p.w*0.6+20,-4, (14-fuaShout)*6, -0.7,0.7); ctx.lineTo(p.w*0.4,-4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font="bold 14px 'Comic Sans MS'"; ctx.textAlign="left";
+    ctx.fillText("¡FUA!", p.w*0.5, -14);
+    ctx.restore();
+  }
+
+  const legSwing = Math.sin(p.runAnim)* (p.onGround?6:2);
+  // legs
+  ctx.strokeStyle="#3a2a1a"; ctx.lineWidth=5; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(-5,12); ctx.lineTo(-5+legSwing,24); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5,12); ctx.lineTo(5-legSwing,24); ctx.stroke();
+  // poncho body (rainbow if fua)
+  const bodyCol = fuaMode? `hsl(${(hue+10)%360},90%,55%)` : "#c0392b";
+  ctx.fillStyle=bodyCol;
+  ctx.beginPath();
+  ctx.moveTo(-14,14); ctx.lineTo(14,14); ctx.lineTo(10,-6); ctx.lineTo(-10,-6); ctx.closePath(); ctx.fill();
+  // poncho stripes
+  ctx.fillStyle= fuaMode? `hsl(${(hue+180)%360},90%,60%)` : "#f1c40f";
+  ctx.fillRect(-13,6,26,4);
+  ctx.fillStyle= fuaMode? `hsl(${(hue+90)%360},90%,60%)` : "#2ecc71";
+  ctx.fillRect(-12,0,24,3);
+  // head
+  ctx.fillStyle="#e8b98f";
+  ctx.beginPath(); ctx.arc(0,-16,11,0,Math.PI*2); ctx.fill();
+  // eyes (drunk = looking sideways + rosy cheeks)
+  ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(-4,-18,3,0,Math.PI*2); ctx.arc(4,-18,3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(-3,-18,1.5,0,Math.PI*2); ctx.arc(5,-18,1.5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="rgba(255,80,80,0.5)"; ctx.beginPath(); ctx.arc(-6,-13,3,0,Math.PI*2); ctx.arc(6,-13,3,0,Math.PI*2); ctx.fill();
+  // mustache (big)
+  ctx.fillStyle="#3a2a1a";
+  ctx.beginPath();
+  ctx.moveTo(-8,-10); ctx.quadraticCurveTo(0,-6,8,-10);
+  ctx.quadraticCurveTo(3,-6,0,-7); ctx.quadraticCurveTo(-3,-6,-8,-10); ctx.fill();
+  // sombrero
+  ctx.fillStyle= fuaMode? `hsl(${(hue+220)%360},90%,50%)`:"#8e5a2b";
+  ctx.beginPath(); ctx.ellipse(0,-24,20,6,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-9,-24); ctx.quadraticCurveTo(0,-40,9,-24); ctx.closePath(); ctx.fill();
+  ctx.fillStyle= fuaMode? `hsl(${hue%360},90%,60%)`:"#f1c40f";
+  ctx.fillRect(-9,-26,18,3);
+
+  ctx.restore();
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0,p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x-p.size/2, p.y-p.size/2, p.size, p.size);
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawForegroundFX() {
+  if (fuaMode) {
+    // psychedelic vignette waves
+    ctx.globalAlpha = 0.12 + Math.sin(t*0.1)*0.05;
+    const g = ctx.createRadialGradient(VW/2,VH/2,80, VW/2,VH/2,VW/2);
+    g.addColorStop(0,"rgba(0,0,0,0)");
+    g.addColorStop(1,`hsl(${(hue+180)%360},100%,50%)`);
+    ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+    ctx.globalAlpha=1;
+  }
+}
+
+/* ---------------- Main loop ---------------- */
+let last=performance.now(), acc=0;
+const STEP=1000/60;
+function loop(now){
+  acc += now-last; last=now;
+  if (acc>200) acc=200;
+  while (acc>=STEP){ update(); acc-=STEP; }
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
