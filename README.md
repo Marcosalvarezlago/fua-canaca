@@ -3,9 +3,9 @@
 Runner infinito 2D psicodélico con las voces inmortales de la peda mexicana:
 **El Canaca** (Guillermo López Langarica, *El Show de la Barandilla*, 2002),
 **El Fua** (Julio César Segura, Tepic, 2011 — la *Fuerza Universal Aplicada*),
-el **Dios Eolo** (*«¡Yo poleo con la gente mala!»*), el **Tranquilamente**
-y **Lore**. Los personajes **hablan** (síntesis de
-voz del navegador, es-MX) y sueltan sus frases transcritas de los videos reales.
+el **Dios Eolo** (*«¡Yo poleo con la gente mala!»*) y el **Tranquilamente**.
+Los personajes **hablan** (síntesis de voz del navegador, es-MX) y sueltan
+sus frases transcritas literalmente de los videos reales.
 
 ## 🎮 La mecánica
 
@@ -17,24 +17,25 @@ voz del navegador, es-MX) y sueltan sus frases transcritas de los videos reales.
     tambalea y lo ves todo doble.
   - 🌿 **Mota** (churros): flotas más… pero la pantalla respira y la cámara
     se vuelve perezosa.
-  - 🌵 **Peyote**: los colores enloquecen y el mundo ondula.
+  - 🌵 **Peyote**: los colores se invierten y los píxeles se corrompen en fractal.
   - ❄️ **Perico** (grapas): vas MUCHO más rápido… pero todo vibra.
-- Cuando una barra se llena, **su icono aparece pulsando en pantalla y el botón
-  FUA se vuelve dorado con el símbolo de la sustancia**: pulsa **¡FUA!** y
-  desbloqueas su **modo sayayin**:
-  - 🌈 **MODO FUA**: inmortal, volando, claridad total.
-  - 💨 **MODO HUMO**: eres fantasma (los enemigos te atraviesan) y saltas infinito.
+- Cuando una barra se llena, **su icono dorado aparece pulsando en pantalla**:
+  **tócalo** (o toca la barra, o el botón dorado, o pulsa `F`) y desbloqueas su
+  **modo sayayin** — en todos eres **inmune y matas monstruos de un toque**:
+  - 🌈 **MODO FUA**: vuelas, con claridad total.
+  - 💨 **MODO HUMO**: flotas y saltas infinito.
   - 🍄 **MODO PEYOTE**: el mundo entero va a cámara lenta.
-  - ⚡ **MODO PERICO**: velocidad turbo y saltos más largos… sin protección.
+  - ⚡ **MODO PERICO**: velocidad turbo y saltos más largos.
   - 🐍✨ **¿Las cuatro llenas? MODO QUETZALCÓATL**: todo a la vez.
 - Sin barra llena, el grito **¡FUA!** gasta 10 de peda: te despeja y tumba enemigos.
 - Recupera los **$50,000** del Canaca en billetes de $500: si lo logras,
   **San Canaca te bendice** (las cuatro barras se llenan de golpe 😇).
 - **Bestiario** (la dificultad crece con los metros): pisa a **El Crudo**;
   esquiva al **Zopilote** que ondula por el aire y al **Chupacabras** que brinca
-  hacia ti; y a **La Julia** ni la pises ni la toques — *«¡me amarraron como puerco!»*.
+  hacia ti; y a **los judiciales** ni los pises ni los toques —
+  *«¡me amarraron como puerco!»*.
 - **Eventos aleatorios**: el viento del Dios Eolo, lluvias de chelas y
-  operativos de La Julia.
+  operativos de los judiciales.
 
 ## ⌨️ Controles
 
