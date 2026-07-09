@@ -1,29 +1,35 @@
-# 🌵🍺 ¡FUA! La Aventura del Kanaka
+# 🌵🍺 ¡FUA! La Leyenda del Canaca
 
-Un plataformas 2D psicodélico, estilo Mario Bros, protagonizado por **El Kanaka**
-(Miguel Ángel Gamitano Uribe) con cameos meme de **El Hombre del Fua** y **Lore**.
+Runner infinito 2D psicodélico en honor a los memes inmortales de la peda mexicana:
+**El Canaca / San Canaca** (Don Memo, El Salto, Jalisco — *«¿Y qué? ¡No he chocado!»*),
+**El Fua** (Julio César Segura, Tepic — la *Fuerza Universal Aplicada*),
+con cameos de **Lore**, **Medio Metro** y el **Dios Eolo**.
 
-Junta chelas y tequila para llenar el **Nivel de Peda**, grita **¡FUA!** y entra en
-**MODO FUA** 🌈 (vuelas, invencible y todo se vuelve psicodélico). Esquiva a **El Crudo**
-y rompe la **piñata** de la meta.
+## 🎮 La mecánica
 
-## 🎮 Cómo se juega
+- **Objetivo: llegar lo más lejos posible** (récord guardado en tu navegador).
+- Las **chelas y tequila** suben el **Nivel de Peda**: corres más rápido…
+  pero la pantalla se **distorsiona**: visión doble, cámara tambaleante, todo ondula 🥴.
+- Grita **¡FUA!** para sacar el carácter del estómago: tumba enemigos y te
+  despeja un poco (gasta peda). Con la barra llena → **MODO FUA** 🌈:
+  claridad total, vuelo e invencibilidad.
+- Recupera tus **$50,000** en billetes de $500 (los que le quitaron a Don Memo):
+  si lo logras, **San Canaca te bendice** 😇.
+- Junta **fresas de PROMEGA** 🍓 (+3 m), pisa a **El Crudo**…
+  y que **La Julia** no te amarre como puerco. *A la ley no se le pisa.*
 
-**Teclado**
-- Moverse: `←` `→` (o `A` `D`)
-- Saltar: `Espacio`, `↑` o `W`
-- Gritar ¡FUA!: `F` o `Shift`
+## ⌨️ Controles
 
+**Teclado**: `←` `→` (o `A`/`D`) para moverte · `Espacio`/`↑`/`W` salto · `F` o `Shift` = ¡FUA!
 **Móvil**: botones en pantalla ◀ ▶ FUA ⤴
 
-## 🕹️ Jugar
+## 🕹️ Jugar en local
 
-Es un solo archivo `index.html` sin dependencias. Ábrelo en cualquier navegador,
-o pruébalo en local:
+Un solo archivo `index.html`, sin dependencias:
 
 ```bash
 python -m http.server 8080
-# luego abre http://localhost:8080
+# abre http://localhost:8080
 ```
 
 Hecho con 🖥️ [Claude Code](https://claude.com/claude-code).

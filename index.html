@@ -4,18 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1a0033">
-<title>¡FUA! La Aventura del Kanaka</title>
+<title>¡FUA! La Leyenda del Canaca</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    height: 100%;
-    background: #0a0018;
-    overflow: hidden;
+    height: 100%; background: #0a0018; overflow: hidden;
     font-family: "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
-    color: #fff;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
+    color: #fff; touch-action: none; user-select: none; -webkit-user-select: none;
   }
   #game-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; }
@@ -28,8 +23,8 @@
     text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
     font-size: clamp(13px, 3.4vw, 21px); z-index: 5;
   }
-  #peda-wrap { width: min(45vw, 260px); }
-  #peda-label { font-size: 0.75em; letter-spacing: 1px; }
+  #peda-wrap { width: min(44vw, 250px); }
+  #peda-label { font-size: 0.72em; letter-spacing: 1px; }
   #peda-bar {
     height: 15px; border: 3px solid #fff; border-radius: 10px;
     background: rgba(0,0,0,0.4); overflow: hidden; box-shadow: 0 0 8px rgba(255,0,255,0.6);
@@ -38,11 +33,13 @@
     height: 100%; width: 0%;
     background: linear-gradient(90deg,#ffe600,#ff7b00,#ff008c,#c400ff); transition: width 0.15s;
   }
-  #fua-status { font-size: 0.7em; color: #ffe600; text-align: left; min-height: 1em; }
+  #fua-status { font-size: 0.68em; color: #ffe600; min-height: 1em; }
   #hud-right { text-align: right; }
-  #world-label { font-size: 0.62em; opacity: 0.9; }
+  #meters { font-size: 1.25em; }
+  #money, #record { font-size: 0.62em; opacity: 0.95; }
+  #money { color: #9fff8a; }
 
-  /* ---------- Touch controls ---------- */
+  /* ---------- Touch ---------- */
   #touch { position: absolute; inset: 0; z-index: 6; pointer-events: none; display: none; }
   .btn {
     position: absolute; bottom: 22px; width: 74px; height: 74px; border-radius: 50%;
@@ -62,15 +59,18 @@
   .screen {
     position: absolute; inset: 0; z-index: 10;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 24px; gap: 16px;
-    background: radial-gradient(circle at 50% 40%, rgba(80,0,120,0.55), rgba(5,0,20,0.92));
+    text-align: center; padding: 22px; gap: 14px;
+    background: radial-gradient(circle at 50% 40%, rgba(80,0,120,0.55), rgba(5,0,20,0.93));
     backdrop-filter: blur(2px); overflow-y: auto;
   }
   .hidden { display: none !important; }
   .title {
-    font-size: clamp(34px, 9vw, 74px); font-weight: 900; line-height: 0.95;
-    text-shadow: 4px 4px 0 #ff008c, 8px 8px 0 #00e5ff; animation: wobble 2.5s ease-in-out infinite;
+    font-size: clamp(36px, 10vw, 80px); font-weight: 900; line-height: 0.95;
+    text-shadow: 4px 4px 0 #ff008c, 8px 8px 0 #00e5ff, 0 0 40px rgba(255,0,200,0.8);
+    animation: wobble 2.5s ease-in-out infinite;
   }
+  .halo { font-size: clamp(22px, 5vw, 36px); margin-bottom: -14px; animation: floaty 3s ease-in-out infinite; }
+  @keyframes floaty { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
   .subtitle { font-size: clamp(15px, 4vw, 24px); opacity: 0.95; max-width: 640px; }
   .credit { font-size: clamp(12px, 3vw, 16px); opacity: 0.7; }
   @keyframes wobble { 0%,100%{transform:rotate(-2deg) scale(1);} 50%{transform:rotate(2deg) scale(1.04);} }
@@ -82,10 +82,16 @@
     box-shadow: 0 6px 0 #a00060, 0 0 30px rgba(255,0,200,0.7); transition: transform 0.08s, box-shadow 0.08s;
   }
   .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #a00060, 0 0 30px rgba(255,0,200,0.7); }
-  .hint { font-size: clamp(12px, 3vw, 16px); opacity: 0.9; max-width: 580px; line-height: 1.55; }
+  .hint { font-size: clamp(12px, 3vw, 16px); opacity: 0.9; max-width: 600px; line-height: 1.55; }
   .hint b { color: #ffe600; }
-  .lore { font-size: clamp(11px,2.8vw,14px); opacity: 0.75; max-width: 560px; font-style: italic; line-height:1.5; }
-  .emojis { font-size: clamp(28px, 7vw, 50px); }
+  .lore {
+    font-size: clamp(11px,2.9vw,15px); opacity: 0.8; max-width: 560px;
+    font-style: italic; line-height: 1.5; min-height: 3em;
+    transition: opacity 0.4s;
+  }
+  .emojis { font-size: clamp(26px, 6.5vw, 46px); }
+  .stat-big { font-size: clamp(26px, 7vw, 46px); font-weight: 900; color: #ffe600; text-shadow: 3px 3px 0 #000; }
+  .newrecord { color: #9fff8a; font-weight: 900; animation: wobble 1.2s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -99,8 +105,9 @@
       <div id="fua-status"></div>
     </div>
     <div id="hud-right">
-      <div id="score">🌵 0</div>
-      <div id="world-label"></div>
+      <div id="meters">📍 0 m</div>
+      <div id="money">💵 $0 / $50,000</div>
+      <div id="record">🏆 récord 0 m</div>
     </div>
   </div>
 
@@ -111,41 +118,49 @@
     <div id="btn-jump"  class="btn">⤴</div>
   </div>
 
-  <!-- Start menu -->
+  <!-- Menú -->
   <div id="menu" class="screen">
-    <div class="emojis">🌵🍺🤠✨🪅</div>
+    <div class="halo">😇</div>
     <div class="title">¡FUA!</div>
-    <div class="subtitle">La Aventura del Kanaka<br><small>San Canaca · Miguel Ángel Gamitano Uribe</small></div>
+    <div class="subtitle">La Leyenda del Canaca<br><small>en memoria de las frases inmortales de Don Memo</small></div>
     <button id="start" class="play-btn">JUGAR</button>
     <div class="hint">
-      Ayuda a <b>El Kanaka</b> a cruzar 3 mundos de la peda mexicana.<br>
-      Junta <b>chelas y tequila</b> para cargar el <b>Nivel de Peda</b>.<br>
-      Grita <b>¡FUA!</b> (la <b>Fuerza Universal Aplicada</b>) para reventar enemigos.<br>
-      Con la barra llena entras en <b>MODO FUA</b> 🌈: ¡vuelas e invencible!
+      Corre <b>lo más lejos posible</b>. Las <b>chelas</b> suben tu <b>Nivel de Peda</b>:
+      corres más rápido… pero <b>lo ves todo doble</b> 🥴.<br>
+      Grita <b>¡FUA!</b> para sacar el carácter del estómago: tumba enemigos y te despeja.
+      Con la barra llena → <b>MODO FUA</b> 🌈 (claridad total, ¡vuelas!).<br>
+      Recupera tus <b>$50,000</b> en billetes 💵, junta las <b>fresas de PROMEGA</b> 🍓,
+      pisa a <b>El Crudo</b>… y que <b>La Julia</b> no te amarre como puerco.
     </div>
-    <div class="lore">
-      “El Fua es cuando sacas el carácter del estómago y dices: lo voy a hacer.”<br>— El Fua (Julio César Segura), Tepic, Nayarit
-    </div>
+    <div id="menu-quote" class="lore">“El Fua es cuando sacas el carácter del estómago y dices: lo voy a hacer.”<br>— El Fua (Julio César Segura), Tepic, Nayarit</div>
     <div class="credit">🖥️ Hecho con Claude Code</div>
   </div>
 
-  <!-- End screen -->
+  <!-- Fin -->
   <div id="end" class="screen hidden">
-    <div id="end-emoji" class="emojis">🎉</div>
-    <div id="end-title" class="title" style="font-size:clamp(28px,7vw,56px)">¡GANASTE!</div>
-    <div id="end-msg" class="subtitle"></div>
+    <div id="end-emoji" class="emojis">🥴</div>
+    <div id="end-title" class="title" style="font-size:clamp(24px,6.5vw,52px)"></div>
+    <div id="end-dist" class="stat-big"></div>
+    <div id="end-msg" class="subtitle" style="font-size:clamp(13px,3.5vw,19px)"></div>
+    <div id="end-record" class="hint"></div>
     <button id="restart" class="play-btn">OTRA VEZ</button>
-    <div class="credit">Comparte por WhatsApp 📲 y reta a tus compas</div>
+    <div class="credit">San Canaca, cuídame en la peda 😇🍺 · Comparte por WhatsApp 📲</div>
   </div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ¡FUA! La Aventura del Kanaka  — 3 mundos, lore meme mexicano.
-   Un solo archivo, canvas + JS puro, sin dependencias.
-   Lore: El Fua (Fuerza Universal Aplicada) · El Kanaka / San Canaca
-   (López Langarica) · Lore · Medio Metro.
+   ¡FUA! La Leyenda del Canaca — runner infinito de la peda.
+   Lore real: El Canaca / San Canaca (Guillermo López Langarica,
+   "Don Memo", El Salto, Jalisco): «¿Y qué? ¡No he chocado!»,
+   «¡Apúntele bien!», «Soy hijo del papá» (Miguel Ángel Gaytán
+   Uribe), «¡Me amarraron como puerco!», «Y mis 50 mil pesos
+   ¿qué?», CANACA (que jamás existió), PROMEGA (fresas, tel.
+   671-33-33 al que le falta un dígito), camisetas del Atlas.
+   El Fua (Julio César Segura, Tepic): Fuerza Universal Aplicada.
+   Cameos: Lore, Medio Metro, el Dios Eolo.
+   Mecánica: la peda acelera pero DISTORSIONA la vista.
    ============================================================ */
 
 const canvas = document.getElementById("game");
@@ -197,7 +212,6 @@ function bindBtn(id, action) {
   el.addEventListener("mouseup", up);
   el.addEventListener("mouseleave", up);
 }
-["btn-left","left","btn-right","right","btn-jump","jump","btn-fua","fua"];
 bindBtn("btn-left","left"); bindBtn("btn-right","right");
 bindBtn("btn-jump","jump"); bindBtn("btn-fua","fua");
 if (("ontouchstart" in window) || navigator.maxTouchPoints > 0)
@@ -214,111 +228,95 @@ function beep(freq, dur, type="square", vol=0.15) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = type; o.frequency.value = freq; g.gain.value = vol;
   o.connect(g); g.connect(actx.destination);
-  const t = actx.currentTime;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.start(t); o.stop(t + dur);
+  const tt = actx.currentTime;
+  g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(0.001, tt + dur);
+  o.start(tt); o.stop(tt + dur);
 }
 function sfxJump(){ beep(520,0.12,"square"); beep(760,0.10,"square",0.08); }
 function sfxCoin(){ beep(880,0.06,"square"); setTimeout(()=>beep(1180,0.10,"square"),50); }
+function sfxMoney(){ beep(1046,0.05,"square",0.12); setTimeout(()=>beep(1568,0.09,"square",0.12),45); }
 function sfxFua(){
   if(!actx||muted) return;
   const o=actx.createOscillator(),g=actx.createGain();
   o.type="sawtooth"; o.connect(g); g.connect(actx.destination);
-  const t=actx.currentTime;
-  o.frequency.setValueAtTime(660,t); o.frequency.exponentialRampToValueAtTime(180,t+0.35);
-  g.gain.setValueAtTime(0.22,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.4);
-  o.start(t); o.stop(t+0.4);
+  const tt=actx.currentTime;
+  o.frequency.setValueAtTime(660,tt); o.frequency.exponentialRampToValueAtTime(180,tt+0.35);
+  g.gain.setValueAtTime(0.22,tt); g.gain.exponentialRampToValueAtTime(0.001,tt+0.4);
+  o.start(tt); o.stop(tt+0.4);
 }
 function sfxHurt(){ beep(200,0.3,"sawtooth",0.2); }
-function sfxWin(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.2,"square"),i*140)); }
-function sfxLevel(){ [659,784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,0.12,"square"),i*90)); }
+function sfxSiren(){ beep(880,0.1,"triangle",0.08); setTimeout(()=>beep(660,0.1,"triangle",0.08),110); }
+function sfxMilestone(){ [659,784,988].forEach((f,i)=>setTimeout(()=>beep(f,0.12,"square",0.1),i*90)); }
 
-/* ---------------- Constants ---------------- */
+/* ---------------- Constantes ---------------- */
 const GROUND_Y = 380;
-const GRAV = 0.62, MOVE = 3.4, MOVE_FUA = 4.6, JUMP_V = -12.5, JUMP_FUA = -11;
-const PEDA_MAX = 100;
+const GRAV = 0.62, JUMP_V = -12.5, JUMP_FUA = -11;
+const PEDA_MAX = 100, MONEY_GOAL = 50000;
+const M_PER_PX = 1/12;   // 12 px = 1 metro
 
-/* ---------------- Quote banks (lore real) ---------------- */
+/* ---------------- Lore: citas reales ---------------- */
 const QUOTES = {
-  kanaka: ["¿Y qué? ¡No he chocado!", "¡Apúntele bien!", "¡Soy hijo del papá!", "¡San Canaca!", "¡Me amarraron como puerco!"],
-  fua:    ["¡FUAAA!", "¡Fuerza Universal Aplicada!", "¡Sácalo del estómago!", "Léeme la mano, compa"],
-  lore:   ["Lore, ya no tomes", "¡Ya estoy bien!", "Una más y me voy", "No estoy pedo, ¿eh?"],
-  metro:  ["¡A bailar cumbión!", "¡Sonidero!", "¡Uuupa!", "¡Medio Metro presente!"]
+  kanaka: ["¿Y qué? ¡No he chocado!", "¡Apúntele bien!", "Soy hijo del papá",
+           "¡Me amarraron como puerco!", "Y mis 50 mil pesos ¿qué?", "¡Puro Atlas!"],
+  fua:    ["¡FUAAA!", "¡Fuerza Universal Aplicada!", "¡Sácalo del estómago!",
+           "Di: ¡lo voy a hacer!", "Léeme la mano, compa"],
+  lore:   ["Lore, ya no tomes", "¡Ya estoy bien!", "Una más y me voy"],
+  metro:  ["¡A bailar cumbión!", "¡Sonidero!", "¡Uuupa!"],
+  eolo:   ["¡Yo soy el Dios Eolo!", "¡Contrólate, viento!", "¡Sopla, sopla!"]
 };
+const MENU_QUOTES = [
+  "“El Fua es cuando sacas el carácter del estómago y dices: lo voy a hacer.”<br>— El Fua (Julio César Segura), Tepic, Nayarit",
+  "“¿Y qué? ¡No he chocado!”<br>— El Canaca, El Show de la Barandilla (2002)",
+  "“Soy hijo del papá: Miguel Ángel Gaytán Uribe.”<br>— El Canaca, presidente de la CANACA*  (*jamás existió)",
+  "“¡Me amarraron como puerco!”<br>— El Canaca, reclamando sus 50 mil pesos",
+  "“PROMEGA: Promotora Mexicana Gaitán, Calle 6 No. 630, tel. 671-33-33”<br>— al teléfono le falta un dígito, disculpe usted",
+  "“¡Yo soy el Dios Eolo!”<br>— otro señor inolvidable"
+];
+const SIGN_TEXTS = [
+  {t:"¿Y qué?\n¡No he\nchocado!", w:"El Canaca"},
+  {t:"¡Apúntele\nbien!", w:"Don Memo"},
+  {t:"Soy hijo\ndel papá", w:"M.A. Gaytán Uribe"},
+  {t:"Y mis 50 mil\npesos ¿qué?", w:"El Canaca"},
+  {t:"CANACA", w:"jamás existió"},
+  {t:"PROMEGA\n671-33-33", w:"le falta un dígito"},
+  {t:"PURO\nATLAS", w:"🔴⚫"},
+  {t:"¡FUA!", w:"Fuerza Universal Aplicada"},
+  {t:"Lore, ya\nno tomes", w:"Lore"}
+];
+const MILESTONES = [
+  {m:100,  t:"Tepic, Nayarit — la cuna del FUA", s:"aquí se saca el carácter del estómago"},
+  {m:250,  t:"«¡Apúntele bien!»", s:"— Don Memo, a la autoridad"},
+  {m:400,  t:"CANACA", s:"Centrales de Abastos de la República Mexicana (jamás existió)"},
+  {m:600,  t:"PROMEGA 🍓", s:"Promotora Mexicana Gaitán · Calle 6 No. 630 · tel. 671-33-33"},
+  {m:800,  t:"«Soy hijo del papá»", s:"— y el papá es Miguel Ángel Gaytán Uribe"},
+  {m:1000, t:"SAN CANACA TE BENDICE 😇", s:"visto en Guadalajara desde 2008"},
+  {m:1400, t:"El Dios Eolo sopla a tu favor 🌬️", s:"¡contrólate, viento!"},
+  {m:1800, t:"«¿Y qué? ¡No he chocado!»", s:"y sigues sin chocar"},
+  {m:2500, t:"LEYENDA DE LA PEDA CÓSMICA 🌌", s:"nivel Dios Eolo alcanzado"}
+];
 function pick(arr){ return arr[(Math.random()*arr.length)|0]; }
 
-/* ---------------- Worlds (data-driven) ---------------- */
-// grounds:[x,w]  plats:[x,y,w]  drinks:[x,y,type]  enemies:[x,range]  signs:{x,text,who}
-// npcs:{x,kind}   goalX, hue, name, sub, enemyName
-const WORLDS = [
-  {
-    name: "MUNDO 1 · Tepic, la cuna del Fua",
-    sub: "Aquí nació la Fuerza Universal Aplicada",
-    hue: 25, enemyName: "El Crudo", width: 3900, goalX: 3720,
-    grounds: [[0,950],[1080,720],[1900,900],[2950,950]],
-    plats: [[520,300,120],[760,230,120],[1000,300,110],[1250,290,120],[1520,220,140],
-            [1800,300,120],[2200,300,140],[2460,240,120],[2720,300,130],[3000,250,120],
-            [3280,290,130],[3520,230,120]],
-    drinks: [[300,340,"beer"],[560,260,"beer"],[800,190,"tequila"],[1040,260,"beer"],
-             [1300,250,"beer"],[1560,180,"tequila"],[1840,260,"beer"],[2050,340,"tequila"],
-             [2240,260,"beer"],[2500,200,"tequila"],[2760,260,"beer"],[3040,210,"tequila"],
-             [3320,250,"beer"],[3560,190,"tequila"]],
-    enemies: [[700,180],[1300,160],[2050,220],[2600,200],[3150,200]],
-    signs: [{x:220, text:"¡FUA!", who:"Fuerza Universal Aplicada"},
-            {x:1750, text:"Léeme\nla mano", who:"El Fua"}],
-    npcs: [{x:400, kind:"fua"}, {x:2350, kind:"fua"}]
-  },
-  {
-    name: "MUNDO 2 · La Barandilla del Kanaka",
-    sub: "“¿Y qué? ¡No he chocado!”",
-    hue: 220, enemyName: "La Julia", width: 4400, goalX: 4220,
-    grounds: [[0,820],[980,640],[1760,720],[2620,700],[3450,950]],
-    plats: [[480,300,110],[720,230,120],[1050,290,120],[1300,220,130],[1560,300,120],
-            [1850,250,120],[2100,300,130],[2380,230,120],[2700,290,120],[2960,220,130],
-            [3220,300,120],[3520,250,130],[3800,300,120],[4020,230,120]],
-    drinks: [[250,340,"beer"],[520,260,"tequila"],[760,190,"beer"],[1090,250,"tequila"],
-             [1340,180,"beer"],[1600,260,"tequila"],[1890,210,"beer"],[2140,260,"tequila"],
-             [2420,190,"beer"],[2740,250,"tequila"],[3000,180,"beer"],[3260,260,"tequila"],
-             [3560,210,"beer"],[3840,260,"tequila"],[4060,190,"tequila"]],
-    enemies: [[600,160],[1100,180],[1850,200],[2200,180],[2800,220],[3300,200],[3900,180]],
-    signs: [{x:180, text:"¡Apúntele\nbien!", who:"El Kanaka"},
-            {x:2000, text:"Soy hijo\ndel papá", who:"San Canaca"},
-            {x:3600, text:"¡Casi!", who:""}],
-    npcs: [{x:1500, kind:"kanaka"}]
-  },
-  {
-    name: "MUNDO 3 · La Peda Cósmica",
-    sub: "Lore, Medio Metro y la piñata final",
-    hue: 300, enemyName: "El Bajón", width: 4800, goalX: 4620,
-    grounds: [[0,760],[900,600],[1650,680],[2450,640],[3200,720],[4020,780]],
-    plats: [[460,300,110],[700,220,120],[980,290,120],[1240,210,130],[1500,300,120],
-            [1780,240,120],[2060,300,130],[2340,220,120],[2620,290,120],[2900,210,130],
-            [3180,300,120],[3460,230,130],[3760,300,120],[4060,240,120],[4340,290,120]],
-    drinks: [[240,340,"tequila"],[490,260,"beer"],[730,180,"tequila"],[1010,250,"beer"],
-             [1280,170,"tequila"],[1540,260,"beer"],[1820,200,"tequila"],[2100,260,"beer"],
-             [2380,180,"tequila"],[2660,250,"beer"],[2940,170,"tequila"],[3220,260,"beer"],
-             [3500,190,"tequila"],[3800,260,"beer"],[4100,200,"tequila"],[4380,250,"beer"]],
-    enemies: [[550,160],[1050,180],[1500,200],[1950,180],[2400,200],[2900,220],[3400,200],[3900,220],[4300,160]],
-    signs: [{x:180, text:"Lore, ya\nno tomes", who:"Lore"},
-            {x:2300, text:"¡A bailar\ncumbión!", who:"Medio Metro"}],
-    npcs: [{x:500, kind:"lore"}, {x:2600, kind:"metro"}, {x:3600, kind:"lore"}]
-  }
-];
+/* ---------------- Récord ---------------- */
+const store = {
+  get(){ try { return +localStorage.getItem("fua_record") || 0; } catch(e){ return 0; } },
+  set(v){ try { localStorage.setItem("fua_record", v); } catch(e){} }
+};
+let record = store.get();
 
-/* ---------------- Active world state ---------------- */
-let platforms = [], drinks = [], enemies = [], signs = [], npcs = [], goal = null;
-let levelW = 0, worldHue = 0, worldIdx = 0;
-
-/* ---------------- Player ---------------- */
+/* ---------------- Estado ---------------- */
+let platforms = [], pickups = [], enemies = [], signs = [], npcs = [];
+let genX = 0, nextMilestone = 0;
 const player = { x:60, y:GROUND_Y-46, w:34, h:46, vx:0, vy:0, onGround:false, face:1, runAnim:0, jumps:0 };
 
 let state = "menu";
-let score = 0, peda = 0;
+let peda = 0, money = 0, bonusM = 0, maxMeters = 0, blessed = false;
 let fuaMode = false, fuaTimer = 0, fuaShout = 0;
 let camX = 0, shake = 0, hue = 0, t = 0;
+let distortAmp = 0;                    // 0..1 — la borrachera visual
 let bannerText = "", bannerSub = "", bannerTimer = 0;
-const particles = [];
-const barks = [];
+const particles = [], barks = [];
+
+function metersNow(){ return Math.max(0, Math.floor((player.x - 60) * M_PER_PX)) + bonusM; }
 
 function spawnParticles(x,y,color,n,spread=4){
   for(let i=0;i<n;i++) particles.push({
@@ -330,77 +328,161 @@ function bark(x,y,text,color){
   barks.push({x, y, text, color:color||"#fff", life:110, vy:-0.35});
   if (barks.length > 6) barks.shift();
 }
+function banner(txt, sub){ bannerText=txt; bannerSub=sub||""; bannerTimer=190; }
 
-/* ---------------- World loading ---------------- */
-function loadWorld(i){
-  worldIdx = i;
-  const W = WORLDS[i];
-  worldHue = W.hue; levelW = W.width;
-  platforms = [];
-  W.grounds.forEach(([x,w]) => platforms.push({x, y:GROUND_Y, w, h:VH-GROUND_Y+40, ground:true}));
-  W.plats.forEach(([x,y,w]) => platforms.push({x, y, w, h:22}));
-  drinks  = W.drinks.map(([x,y,type]) => ({x, y, type, got:false, bob:Math.random()*6.28}));
-  enemies = W.enemies.map(([x,range]) => ({x, y:GROUND_Y-38, w:40, h:38, x0:x, x1:x+range,
-              dir:1, spd:1.05+Math.random()*0.6, wob:Math.random()*6, name:W.enemyName, dead:false}));
-  signs   = W.signs.map(s => ({...s}));
-  npcs    = W.npcs.map(n => ({...n, bob:Math.random()*6.28, cd:60}));
-  goal    = {x:W.goalX, y:GROUND_Y-150, w:70, h:90};
-  player.x=60; player.y=GROUND_Y-46; player.vx=0; player.vy=0; player.onGround=false; player.jumps=0;
-  camX=0;
-  bannerText = W.name; bannerSub = W.sub; bannerTimer = 150;
-  updateHUD();
+/* ---------------- Generación procedural ---------------- */
+function addGround(x, w){
+  const deco = [];
+  for (let dx=30; dx<w-30; dx+=90+Math.random()*120) {
+    const r=Math.random();
+    deco.push({x:dx, type: r<0.45?"cactus": r<0.75?"bottle":"grass"});
+  }
+  platforms.push({x, y:GROUND_Y, w, h:VH-GROUND_Y+40, ground:true, deco});
 }
 
-/* ---------------- Start / end ---------------- */
+function generate() {
+  const d = Math.min(1, metersNow()/1000);   // dificultad 0..1
+  while (genX < camX + VW*2.2) {
+    const segW = Math.max(260, 420 + Math.random()*300 - d*140);
+    addGround(genX, segW);
+
+    // plataformas flotantes
+    const nPlat = 1 + (Math.random()*2.2|0);
+    for (let i=0;i<nPlat;i++){
+      const pw = 100+Math.random()*50;
+      const px = genX + 40 + Math.random()*(segW-pw-80);
+      const py = 210 + Math.random()*95;
+      platforms.push({x:px, y:py, w:pw, h:22});
+      // premio encima de la plataforma
+      const r = Math.random();
+      const cx = px+pw/2, cy = py-32;
+      if (r<0.34)      pickups.push({x:cx,y:cy,type:"beer",bob:Math.random()*6.28});
+      else if (r<0.52) pickups.push({x:cx,y:cy,type:"tequila",bob:Math.random()*6.28});
+      else if (r<0.80) pickups.push({x:cx,y:cy,type:"billete",bob:Math.random()*6.28});
+      else             pickups.push({x:cx,y:cy,type:"fresa",bob:Math.random()*6.28});
+    }
+    // premios a pie de calle
+    const nG = 1+(Math.random()*2|0);
+    for (let i=0;i<nG;i++){
+      const r=Math.random();
+      pickups.push({x:genX+60+Math.random()*(segW-120), y:GROUND_Y-38,
+        type: r<0.4?"beer": r<0.6?"billete": r<0.85?"fresa":"tequila", bob:Math.random()*6.28});
+    }
+    // enemigos
+    const nE = (segW>320?1:0) + (Math.random() < d*0.8 ? 1 : 0);
+    for (let i=0;i<nE;i++){
+      const isJulia = Math.random() < 0.22 + d*0.3;
+      const ex = genX + 90 + Math.random()*(segW-180);
+      enemies.push({
+        x:ex, y:GROUND_Y-38, w:40, h:38,
+        x0:genX+40, x1:genX+segW-80, dir:Math.random()<0.5?-1:1,
+        spd: (isJulia?1.35:1.0) + Math.random()*0.5 + d*0.4,
+        wob:Math.random()*6, type: isJulia?"julia":"crudo", dead:false
+      });
+    }
+    // cartel / NPC
+    if (Math.random()<0.20) {
+      const s = pick(SIGN_TEXTS);
+      signs.push({x:genX+segW*0.5, text:s.t, who:s.w});
+    }
+    if (Math.random()<0.16)
+      npcs.push({x:genX+segW*0.75, kind:pick(["fua","kanaka","lore","metro","eolo"]),
+                 bob:Math.random()*6.28, cd:40});
+
+    const gap = 65 + Math.random()*35 + d*25;   // máx ~125, saltable sobrio
+    genX += segW + gap;
+  }
+  // limpieza de lo que quedó atrás
+  if (t % 90 === 0) {
+    const lim = camX - 350;
+    platforms = platforms.filter(p=>p.x+p.w>lim);
+    pickups   = pickups.filter(p=>p.x>lim && !p.got);
+    enemies   = enemies.filter(e=>e.x>lim && !e.dead);
+    signs     = signs.filter(s=>s.x>lim);
+    npcs      = npcs.filter(n=>n.x>lim);
+  }
+}
+
+/* ---------------- Inicio / fin ---------------- */
 function startGame() {
   ensureAudio();
-  score=0; peda=0; fuaMode=false; fuaTimer=0; fuaShout=0; shake=0;
+  platforms=[]; pickups=[]; enemies=[]; signs=[]; npcs=[];
   particles.length=0; barks.length=0;
-  loadWorld(0);
+  player.x=60; player.y=GROUND_Y-46; player.vx=0; player.vy=0;
+  player.onGround=false; player.face=1; player.jumps=0;
+  peda=0; money=0; bonusM=0; maxMeters=0; blessed=false;
+  fuaMode=false; fuaTimer=0; fuaShout=0; camX=0; shake=0; genX=0; nextMilestone=0;
+  addGround(0, 900);
+  signs.push({x:250, text:"¡FUA!", who:"Fuerza Universal Aplicada"});
+  npcs.push({x:420, kind:"fua", bob:0, cd:20});
+  genX = 900 + 80;
+  generate();
   state = "play";
+  banner("LA LEYENDA DEL CANACA", "corre lo más lejos que puedas, compa");
   document.getElementById("menu").classList.add("hidden");
   document.getElementById("end").classList.add("hidden");
   document.getElementById("hud").classList.remove("hidden");
+  updateHUD();
 }
-function nextWorld() {
-  score += 60;
-  if (worldIdx < WORLDS.length - 1) {
-    peda = 0; fuaMode = false; fuaTimer = 0;
-    sfxLevel();
-    loadWorld(worldIdx + 1);
-  } else {
-    endGame(true);
-  }
-}
-function endGame(win) {
-  state = win ? "win" : "lose";
+
+function endGame(cause) {
+  state = "lose";
+  const m = maxMeters;
+  const isRecord = m > record;
+  if (isRecord) { record = m; store.set(record); }
   document.getElementById("hud").classList.add("hidden");
-  const end = document.getElementById("end");
-  document.getElementById("end-emoji").textContent = win ? "🎉🌵🍺🪅" : "🥴💀";
-  document.getElementById("end-title").textContent = win ? "¡GANASTE, COMPADRE!" : "¡TE DIO LA CRUDA!";
-  document.getElementById("end-msg").innerHTML = win
-    ? `El Kanaka cruzó los 3 mundos con <b>${score}</b> puntos.<br>¡Puro San Canaca! 🌈 “¿Y qué? ¡No he chocado!”`
-    : `Te tumbó <b>${enemies.length?WORLDS[worldIdx].enemyName:"la cruda"}</b> con <b>${score}</b> puntos.<br>¡Sácale el Fua del estómago y échale otra!`;
-  end.classList.remove("hidden");
-  if (win) sfxWin(); else sfxHurt();
+  const E = {
+    julia: {e:"🚔🐖", t:"¡ME AMARRARON COMO PUERCO!", q:"«¿Y qué? ¡No he chocado!» — y aún así te subieron a la barandilla."},
+    crudo: {e:"🥴💀", t:"¡TE DIO LA CRUDA!", q:"El Crudo te alcanzó. «¡Apúntele bien!» para la próxima."},
+    bache: {e:"🕳️😵", t:"¡TE TRAGÓ EL BACHE!", q:"Ni la Fuerza Universal Aplicada salva de los baches de la patria."}
+  }[cause] || {e:"🥴", t:"FIN DE LA PEDA", q:""};
+  document.getElementById("end-emoji").textContent = E.e;
+  document.getElementById("end-title").textContent = E.t;
+  document.getElementById("end-dist").textContent = "📍 " + m + " m";
+  document.getElementById("end-msg").innerHTML =
+    E.q + "<br>💵 Recuperaste <b>$" + money.toLocaleString("es-MX") + "</b> de tus $50,000." +
+    (blessed ? "<br>😇 <b>San Canaca te bendijo en esta corrida.</b>" : "");
+  document.getElementById("end-record").innerHTML = isRecord
+    ? "<span class='newrecord'>🏆 ¡NUEVO RÉCORD! San Canaca está orgulloso.</span>"
+    : "🏆 Récord: <b>" + record + " m</b> — «sácalo del estómago» y vuelve a intentarlo.";
+  document.getElementById("end").classList.remove("hidden");
+  sfxHurt();
 }
 document.getElementById("start").addEventListener("click", startGame);
 document.getElementById("restart").addEventListener("click", startGame);
 
+/* Citas rotando en el menú */
+let mq = 0;
+setInterval(()=>{
+  if (state!=="menu") return;
+  mq = (mq+1) % MENU_QUOTES.length;
+  const el = document.getElementById("menu-quote");
+  el.style.opacity = 0;
+  setTimeout(()=>{ el.innerHTML = MENU_QUOTES[mq]; el.style.opacity = 0.8; }, 380);
+}, 4200);
+
+function pedaLabel(){
+  if (fuaMode) return "🌈 MODO FUA: claridad total";
+  if (peda>=PEDA_MAX) return "¡DALE AL FUA! 🌈";
+  if (peda>=75) return "hasta las chanclas 🥴🥴";
+  if (peda>=50) return "bien pedo 🥴";
+  if (peda>=25) return "alegre 🍻";
+  return "sobrio";
+}
 function updateHUD(){
   document.getElementById("peda-fill").style.width = peda + "%";
-  document.getElementById("score").textContent = "🌵 " + score;
-  document.getElementById("world-label").textContent = "Mundo " + (worldIdx+1) + "/3";
-  const st = document.getElementById("fua-status");
-  st.textContent = fuaMode ? "🌈 ¡MODO FUA! ¡VUELA!" : (peda>=PEDA_MAX ? "¡DALE AL FUA! 🌈" : "");
+  document.getElementById("fua-status").textContent = pedaLabel();
+  document.getElementById("meters").textContent = "📍 " + metersNow() + " m";
+  document.getElementById("money").textContent = "💵 $" + money.toLocaleString("es-MX") + " / $50,000";
+  document.getElementById("record").textContent = "🏆 récord " + record + " m";
 }
 
-/* ---------------- Physics ---------------- */
+/* ---------------- Física ---------------- */
 function rectsOverlap(a,b){ return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
 
 function update() {
   t++;
-  hue = (hue + (fuaMode?4:1.2)) % 360;
+  hue = (hue + 1.2 + distortAmp*3) % 360;
   if (shake>0) shake*=0.85;
   if (fuaShout>0) fuaShout--;
   if (bannerTimer>0) bannerTimer--;
@@ -415,9 +497,17 @@ function update() {
     if (b.life<=0) barks.splice(i,1);
   }
 
-  if (state !== "play") return;
+  if (state !== "play") { distortAmp = 0; return; }
 
-  const speed = fuaMode ? MOVE_FUA : MOVE;
+  // la borrachera visual (el corazón del juego)
+  distortAmp = fuaMode ? 0 : peda/100;
+
+  // resaca suave: la peda baja sola (salvo con la barra llena, que aguanta)
+  if (peda > 0 && peda < PEDA_MAX) peda = Math.max(0, peda - 0.012);
+
+  // velocidad: más peda = más rápido (riesgo/recompensa)
+  const speed = fuaMode ? 5.4 : 3.2 + peda*0.016;
+
   if (keys.left)  { player.vx = -speed; player.face=-1; }
   else if (keys.right) { player.vx = speed; player.face=1; }
   else player.vx *= 0.7;
@@ -427,11 +517,9 @@ function update() {
       player.vy = JUMP_FUA;
       if (jumpQueued) { sfxJump(); spawnParticles(player.x+player.w/2, player.y+player.h, `hsl(${hue},100%,60%)`,6); }
     }
-  } else {
-    if (jumpQueued && player.jumps < 1) {
-      player.vy = JUMP_V; player.jumps++; player.onGround=false;
-      sfxJump(); spawnParticles(player.x+player.w/2, player.y+player.h, "#fff",5);
-    }
+  } else if (jumpQueued && player.jumps < 1) {
+    player.vy = JUMP_V; player.jumps++; player.onGround=false;
+    sfxJump(); spawnParticles(player.x+player.w/2, player.y+player.h, "#fff",5);
   }
   jumpQueued=false;
   if (fuaQueued) { fuaQueued=false; doFua(); }
@@ -439,8 +527,7 @@ function update() {
   player.vy += GRAV * (fuaMode?0.55:1);
   if (player.vy > 14) player.vy = 14;
   player.x += player.vx; player.y += player.vy;
-  if (player.x < 0) player.x = 0;
-  if (player.x + player.w > levelW) player.x = levelW - player.w;
+  if (player.x < camX-20) player.x = camX-20;   // no retrocedas fuera de cámara
 
   player.onGround=false;
   for (const pl of platforms) {
@@ -456,59 +543,87 @@ function update() {
     }
   }
 
-  if (player.y > VH + 120) return endGame(false);
+  if (player.y > VH + 120) return endGame("bache");
 
   if (Math.abs(player.vx) > 0.4 && player.onGround) player.runAnim += 0.3; else player.runAnim = 0;
 
-  // NPC proximity barks
+  // NPCs sueltan frases al pasar
   for (const n of npcs) {
     n.bob += 0.06;
     if (n.cd>0) n.cd--;
-    if (n.cd<=0 && Math.abs((player.x)-(n.x)) < 70) {
-      bark(n.x, GROUND_Y-70, pick(QUOTES[n.kind]),
-           n.kind==="fua"?"#ffe600":n.kind==="lore"?"#ff7bd5":n.kind==="metro"?"#7CFC00":"#00e5ff");
-      n.cd = 170;
+    if (n.cd<=0 && Math.abs(player.x-n.x) < 70) {
+      const col = {fua:"#ffe600",kanaka:"#00e5ff",lore:"#ff7bd5",metro:"#7CFC00",eolo:"#a0d8ff"}[n.kind];
+      bark(n.x, GROUND_Y-70, pick(QUOTES[n.kind]), col);
+      n.cd = 180;
     }
   }
 
-  // drinks
-  for (const d of drinks) {
+  // premios
+  for (const d of pickups) {
     if (d.got) continue;
     d.bob += 0.08;
-    if (Math.abs((player.x+player.w/2)-(d.x)) < 26 && Math.abs((player.y+player.h/2)-(d.y)) < 30) {
+    if (Math.abs((player.x+player.w/2)-d.x) < 26 && Math.abs((player.y+player.h/2)-d.y) < 30) {
       d.got=true;
-      score += d.type==="tequila"?15:8;
-      peda = Math.min(PEDA_MAX, peda + (d.type==="tequila"?16:9));
-      sfxCoin();
-      spawnParticles(d.x, d.y, d.type==="tequila"?"#ffe600":"#ffcf40", 12, 6);
-      if (d.type==="tequila" && Math.random()<0.5) bark(player.x, player.y-26, pick(QUOTES.kanaka), "#ffe600");
+      if (d.type==="beer")    { peda = Math.min(PEDA_MAX, peda+9);  sfxCoin(); }
+      if (d.type==="tequila") { peda = Math.min(PEDA_MAX, peda+16); sfxCoin();
+                                if (Math.random()<0.4) bark(player.x, player.y-26, pick(QUOTES.kanaka), "#ffe600"); }
+      if (d.type==="fresa")   { bonusM += 3; sfxCoin(); bark(player.x, player.y-26, "+3 m 🍓 PROMEGA", "#ff9ec6"); }
+      if (d.type==="billete") {
+        money += 500; bonusM += 2; sfxMoney();
+        if (!blessed && money >= MONEY_GOAL) {
+          blessed = true; bonusM += 100;
+          banner("¡RECUPERASTE TUS $50,000! 😇", "San Canaca te bendice: +100 m");
+          sfxMilestone();
+        }
+      }
+      spawnParticles(d.x, d.y, d.type==="billete"?"#9fff8a":d.type==="fresa"?"#ff9ec6":"#ffcf40", 12, 6);
       updateHUD();
     }
   }
 
-  // enemies
+  // enemigos
   for (const e of enemies) {
     if (e.dead) continue;
-    e.wob += 0.12; e.x += e.dir * e.spd;
+    e.wob += 0.12;
+    if (e.grace>0) e.grace--;
+    if (e.type==="julia") {
+      // La Julia te persigue si te ve (¡y no se deja pisar!)
+      const dx = player.x - e.x;
+      if (Math.abs(dx) < 260 && player.y > 250) {
+        e.x += Math.sign(dx) * e.spd * 1.5;
+        if (t % 45 === 0) sfxSiren();
+      } else { e.x += e.dir * e.spd; }
+    } else {
+      e.x += e.dir * e.spd;
+    }
     if (e.x < e.x0) { e.x=e.x0; e.dir=1; }
     if (e.x > e.x1) { e.x=e.x1; e.dir=-1; }
+
     const eb = {x:e.x, y:e.y, w:e.w, h:e.h};
     if (rectsOverlap(player, eb)) {
-      if (player.vy > 1 && (player.y + player.h - player.vy) <= e.y + 12) {
-        e.dead=true; player.vy = JUMP_V*0.6; score+=10;
+      const stomping = player.vy > 1 && (player.y + player.h - player.vy) <= e.y + 12;
+      if (fuaMode) {
+        e.dead=true; bonusM+=3; spawnParticles(e.x+e.w/2,e.y,`hsl(${hue},100%,60%)`,14,7); updateHUD();
+      } else if (stomping && e.type==="crudo") {
+        e.dead=true; player.vy = JUMP_V*0.6; bonusM+=3;
         sfxCoin(); spawnParticles(e.x+e.w/2, e.y, "#7CFC00", 14, 6); updateHUD();
-      } else if (fuaMode) {
-        e.dead=true; score+=10; spawnParticles(e.x+e.w/2,e.y,`hsl(${hue},100%,60%)`,14,7); updateHUD();
-      } else return endGame(false);
+      } else if (stomping && e.type==="julia") {
+        player.vy = JUMP_V*0.7;   // rebotas, pero a la ley no se le pisa
+        e.grace = 25;             // gracia para salir del rebote sin arresto
+        bark(player.x, player.y-26, "¡A la ley no se le pisa!", "#a0d8ff");
+      } else if (!(e.grace>0)) {
+        return endGame(e.type==="julia" ? "julia" : "crudo");
+      }
     }
   }
 
+  // onda del grito FUA
   if (fuaShout > 0) {
     const cx = player.x + player.w/2 + player.face*40;
     for (const e of enemies) {
       if (e.dead) continue;
-      if (Math.abs((e.x+e.w/2)-cx) < 95 && Math.abs(e.y-player.y) < 80) {
-        e.dead=true; score+=10;
+      if (Math.abs((e.x+e.w/2)-cx) < 110 && Math.abs(e.y-player.y) < 90) {
+        e.dead=true; bonusM+=2;
         spawnParticles(e.x+e.w/2,e.y,`hsl(${(hue+120)%360},100%,60%)`,14,7); updateHUD();
       }
     }
@@ -516,32 +631,57 @@ function update() {
 
   if (fuaMode) { fuaTimer--; if (fuaTimer <= 0) { fuaMode=false; updateHUD(); } }
 
-  if (rectsOverlap(player, goal)) {
-    score += Math.round(peda);
-    spawnParticles(goal.x+goal.w/2, goal.y+goal.h/2, `hsl(${hue},100%,60%)`, 40, 9);
-    updateHUD();
-    return nextWorld();
+  // distancia + hitos
+  const m = metersNow();
+  if (m > maxMeters) maxMeters = m;
+  if (nextMilestone < MILESTONES.length && m >= MILESTONES[nextMilestone].m) {
+    const MS = MILESTONES[nextMilestone];
+    banner(MS.t, MS.s); sfxMilestone();
+    nextMilestone++;
   }
+  if (t % 12 === 0) updateHUD();
 
-  const targetCam = Math.max(0, Math.min(levelW - VW, player.x - VW*0.4));
+  generate();
+
+  const targetCam = Math.max(0, player.x - VW*0.38);
   camX += (targetCam - camX) * 0.12;
 }
 
 function doFua() {
-  sfxFua();
-  fuaShout = 14; shake = 8;
-  spawnParticles(player.x+player.w/2 + player.face*30, player.y+player.h/2, `hsl(${hue},100%,60%)`, 20, 8);
-  if (player.onGround) { player.vy = -5; player.onGround=false; }
+  if (state!=="play") return;
   if (peda >= PEDA_MAX && !fuaMode) {
-    fuaMode = true; fuaTimer = 60*8; peda = 0;
+    // MODO FUA: sacas TODO el carácter del estómago → claridad total
+    sfxFua(); fuaShout = 14; shake = 8;
+    fuaMode = true; fuaTimer = 60*7; peda = 0;
     bark(player.x, player.y-30, "¡FUERZA UNIVERSAL APLICADA!", "#ffe600");
+    spawnParticles(player.x+player.w/2, player.y+player.h/2, `hsl(${hue},100%,60%)`, 26, 9);
+    updateHUD();
+  } else if (peda >= 10) {
+    // grito normal: -10 de peda (te despeja un poco) y tumba a los cercanos
+    sfxFua(); fuaShout = 14; shake = 6;
+    peda -= 10;
+    bark(player.x, player.y-30, pick(QUOTES.fua), "#ffe600");
+    spawnParticles(player.x+player.w/2 + player.face*30, player.y+player.h/2, `hsl(${hue},100%,60%)`, 16, 8);
+    if (player.onGround) { player.vy = -4; player.onGround=false; }
     updateHUD();
   } else {
-    bark(player.x, player.y-30, pick(QUOTES.fua), "#ffe600");
+    bark(player.x, player.y-30, "Sin peda no hay FUA…", "#bbb");
   }
 }
 
-/* ---------------- Rendering ---------------- */
+/* ---------------- Distorsión de la peda (solo visual) ---------------- */
+function waveY(x){ return Math.sin((x - camX)*0.012 + t*0.06) * distortAmp*10; }
+function drunkTransform(){
+  // la cámara se tambalea con la peda
+  const rot = Math.sin(t*0.045) * 0.022 * distortAmp;
+  const bobY = Math.sin(t*0.08) * 9 * distortAmp;
+  const zoom = 1 + Math.sin(t*0.03) * 0.02 * distortAmp;
+  ctx.translate(VW/2, VH/2); ctx.rotate(rot); ctx.scale(zoom,zoom); ctx.translate(-VW/2, -VH/2 + bobY);
+  // hipo visual cuando vas hasta las chanclas
+  if (distortAmp > 0.72 && Math.random() < 0.012) shake = 6;
+}
+
+/* ---------------- Render ---------------- */
 function draw() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -554,30 +694,37 @@ function draw() {
   ctx.scale(scale, scale);
   ctx.beginPath(); ctx.rect(0,0,VW,VH); ctx.clip();
 
+  ctx.save();
+  drunkTransform();
+
   drawBackground();
-  if (goal) {   // only render the world once one is loaded (not on the menu)
+  if (state !== "menu") {
     ctx.save();
     ctx.translate(-camX, 0);
-    drawSigns(); drawPlatforms(); drawDrinks(); drawGoal(); drawNPCs(); drawEnemies();
+    drawSigns(); drawPlatforms(); drawPickups(); drawNPCs(); drawEnemies();
     drawPlayer(); drawParticles(); drawBarks();
     ctx.restore();
-    drawForegroundFX();
-    drawBanner();
   }
+  drawPapelPicado();
+  ctx.restore();
+
+  drawForegroundFX();
+  drawBanner();
 }
 
-function H(off){ return (hue + worldHue + off) % 360; }
+function H(off){ return (hue + off) % 360; }
 
 function drawBackground() {
   const g = ctx.createLinearGradient(0,0,0,VH);
-  const sat = fuaMode? "100%" : "70%";
-  g.addColorStop(0, `hsl(${H(0)}, ${sat}, ${fuaMode?45:22}%)`);
-  g.addColorStop(0.55, `hsl(${H(80)}, ${sat}, ${fuaMode?40:16}%)`);
-  g.addColorStop(1, `hsl(${H(170)}, ${sat}, ${fuaMode?35:10}%)`);
-  ctx.fillStyle = g; ctx.fillRect(0,0,VW,VH);
+  const sat = fuaMode ? "100%" : (55 + distortAmp*40) + "%";
+  g.addColorStop(0, `hsl(${H(0)}, ${sat}, ${fuaMode?45:20+distortAmp*8}%)`);
+  g.addColorStop(0.55, `hsl(${H(80)}, ${sat}, ${fuaMode?40:15+distortAmp*7}%)`);
+  g.addColorStop(1, `hsl(${H(170)}, ${sat}, ${fuaMode?35:10+distortAmp*5}%)`);
+  ctx.fillStyle = g; ctx.fillRect(-40,-40,VW+80,VH+80);
 
+  // sol de rayos FUA
   ctx.save();
-  ctx.globalAlpha = fuaMode?0.5:0.26;
+  ctx.globalAlpha = fuaMode?0.5:0.24+distortAmp*0.15;
   const sunX = 640, sunY = 120, rays = 14;
   for (let i=0;i<rays;i++){
     const a = (i/rays)*Math.PI*2 + t*0.01;
@@ -588,18 +735,63 @@ function drawBackground() {
   ctx.fillStyle = `hsl(${H(40)},100%,${fuaMode?75:65}%)`;
   ctx.beginPath(); ctx.arc(640,120,44,0,Math.PI*2); ctx.fill();
 
+  // ojos de Dios huicholes en parallax
+  for (let i=0;i<3;i++){
+    const span = VW+240;
+    let ox = ((i*300 - camX*0.22) % span + span) % span - 120;
+    const oy = 80 + i*52;
+    ctx.save();
+    ctx.translate(ox, oy); ctx.rotate(t*0.004 + i*1.1);
+    ctx.globalAlpha = 0.20 + distortAmp*0.12;
+    for (let j=0;j<4;j++){
+      const s = 52 - j*12;
+      ctx.strokeStyle = `hsl(${H(i*80+j*45)},90%,60%)`;
+      ctx.lineWidth = 5;
+      ctx.strokeRect(-s/2,-s/2,s,s);
+      ctx.rotate(Math.PI/4);
+    }
+    ctx.restore();
+  }
+
+  // cerros en parallax
   const layers=[{k:0.3,base:0.72,hh:120,l:26,ho:250},{k:0.55,base:0.82,hh:90,l:20,ho:200}];
   layers.forEach((L,li)=>{
     ctx.fillStyle = `hsl(${H(L.ho)}, 55%, ${L.l}%)`;
-    ctx.beginPath(); ctx.moveTo(0,VH);
+    ctx.beginPath(); ctx.moveTo(-40,VH+40);
     const off = -camX*L.k;
     for(let x=-100;x<=VW+100;x+=40){
       const wx = x - (off % 400);
       const y = VH*L.base + Math.sin((x+off)*0.01 + li)*L.hh*0.4 - L.hh*0.3;
       ctx.lineTo(wx, y);
     }
-    ctx.lineTo(VW,VH); ctx.closePath(); ctx.fill();
+    ctx.lineTo(VW+40,VH+40); ctx.closePath(); ctx.fill();
   });
+}
+
+function drawPapelPicado() {
+  // banderines de papel picado ondeando arriba
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-40, 8); ctx.lineTo(VW+40, 8); ctx.stroke();
+  const spacing = 54, fw = 46, fh = 30;
+  const off = ((-camX*0.18) % spacing + spacing) % spacing;
+  for (let x = off - spacing; x < VW+spacing; x += spacing) {
+    const i = Math.round((x + camX*0.18)/spacing);
+    const sway = Math.sin(t*0.05 + i*0.9) * (2 + distortAmp*5);
+    ctx.save();
+    ctx.translate(x + sway, 8);
+    ctx.fillStyle = `hsla(${H(i*47)},85%,58%,0.88)`;
+    ctx.beginPath();
+    ctx.moveTo(-fw/2, 0); ctx.lineTo(fw/2, 0);
+    ctx.lineTo(fw/2, fh-8);
+    ctx.lineTo(fw/4, fh); ctx.lineTo(0, fh-8); ctx.lineTo(-fw/4, fh);
+    ctx.lineTo(-fw/2, fh-8);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath(); ctx.arc(0, fh*0.4, 4, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function roundRect(x,y,w,h,r){
@@ -610,16 +802,19 @@ function roundRect(x,y,w,h,r){
 
 function drawPlatforms() {
   for (const pl of platforms) {
-    if (pl.x - camX > VW+50 || pl.x+pl.w - camX < -50) continue;
+    if (pl.x - camX > VW+60 || pl.x+pl.w - camX < -60) continue;
+    const wy = waveY(pl.x + pl.w/2);
     if (pl.ground) {
       const g = ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h);
       g.addColorStop(0, `hsl(${H(30)},60%,42%)`); g.addColorStop(1, `hsl(${H(30)},70%,22%)`);
-      ctx.fillStyle=g; ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-      ctx.fillStyle = `hsl(${H(90)},90%,55%)`; ctx.fillRect(pl.x, pl.y, pl.w, 6);
+      ctx.fillStyle=g; ctx.fillRect(pl.x, pl.y+wy, pl.w, pl.h);
+      ctx.fillStyle = `hsl(${H(90)},90%,55%)`; ctx.fillRect(pl.x, pl.y+wy, pl.w, 6);
       ctx.fillStyle = "rgba(255,255,255,0.15)";
-      for (let x=pl.x+10; x<pl.x+pl.w; x+=40) ctx.fillRect(x, pl.y+16, 10, 10);
+      for (let x=pl.x+10; x<pl.x+pl.w; x+=40) ctx.fillRect(x, pl.y+wy+16, 10, 10);
+      // decoración: nopales, botellas, matorral
+      if (pl.deco) for (const dc of pl.deco) drawDeco(pl.x+dc.x, pl.y+wy, dc.type);
     } else {
-      roundRect(pl.x, pl.y, pl.w, pl.h, 8);
+      roundRect(pl.x, pl.y+wy, pl.w, pl.h, 8);
       const g = ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h);
       g.addColorStop(0, `hsl(${H(150)},90%,60%)`); g.addColorStop(1, `hsl(${H(150)},90%,40%)`);
       ctx.fillStyle=g; ctx.fill();
@@ -628,26 +823,57 @@ function drawPlatforms() {
   }
 }
 
-function drawDrinks() {
-  for (const d of drinks) {
+function drawDeco(x, gy, type) {
+  ctx.save(); ctx.translate(x, gy);
+  if (type==="cactus") {
+    ctx.fillStyle = `hsl(${H(110)},60%,35%)`;
+    roundRect(-6,-34,12,34,5); ctx.fill();
+    roundRect(-16,-24,10,7,3); ctx.fill();
+    roundRect(6,-19,10,7,3); ctx.fill();
+    roundRect(-16,-34,7,10,3); ctx.fill();
+    roundRect(9,-27,7,8,3); ctx.fill();
+  } else if (type==="bottle") {
+    ctx.fillStyle = "rgba(160,110,60,0.85)";
+    roundRect(-4,-14,8,14,2); ctx.fill();
+    ctx.fillRect(-1.5,-19,3,6);
+  } else {
+    ctx.strokeStyle = `hsl(${H(90)},70%,45%)`; ctx.lineWidth=2;
+    for (let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(i*4, -9-Math.abs(i)); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
+function drawPickups() {
+  for (const d of pickups) {
     if (d.got) continue;
     if (d.x - camX > VW+40 || d.x - camX < -40) continue;
-    const by = d.y + Math.sin(d.bob)*4;
+    const by = d.y + Math.sin(d.bob)*4 + waveY(d.x);
     ctx.save(); ctx.translate(d.x, by);
-    ctx.globalAlpha=0.5;
-    ctx.fillStyle = d.type==="tequila"?`hsl(${H(50)},100%,60%)`:"#ffcf40";
+    ctx.globalAlpha=0.45;
+    ctx.fillStyle = d.type==="billete"?"#9fff8a":d.type==="fresa"?"#ff9ec6":d.type==="tequila"?`hsl(${H(50)},100%,60%)`:"#ffcf40";
     ctx.beginPath(); ctx.arc(0,0,16,0,Math.PI*2); ctx.fill();
     ctx.globalAlpha=1;
     if (d.type==="beer") {
       ctx.fillStyle="#e0a400"; roundRect(-8,-14,16,26,3); ctx.fill();
       ctx.fillStyle="#fff5cc"; ctx.fillRect(-8,-4,16,6);
       ctx.fillStyle="#c00"; ctx.fillRect(-8,-11,16,3);
-      ctx.font="9px sans-serif"; ctx.fillStyle="#7a1"; ctx.textAlign="center"; ctx.fillText("🍺",0,4);
-    } else {
+    } else if (d.type==="tequila") {
       ctx.fillStyle="#6cc04a"; roundRect(-6,-16,12,28,3); ctx.fill();
       ctx.fillStyle="#3a7d1f"; ctx.fillRect(-3,-22,6,8);
       ctx.fillStyle="#fff"; ctx.fillRect(-6,-4,12,7);
       ctx.font="bold 7px sans-serif"; ctx.fillStyle="#333"; ctx.textAlign="center"; ctx.fillText("T",0,2);
+    } else if (d.type==="billete") {
+      ctx.fillStyle="#7ec850"; roundRect(-13,-8,26,16,3); ctx.fill();
+      ctx.strokeStyle="#3f7d22"; ctx.lineWidth=1.5; roundRect(-10,-5,20,10,2); ctx.stroke();
+      ctx.fillStyle="#fff"; ctx.font="bold 8px sans-serif"; ctx.textAlign="center"; ctx.fillText("$500",0,3);
+    } else { // fresa PROMEGA
+      ctx.fillStyle="#ff4d6d";
+      ctx.beginPath(); ctx.moveTo(0,10); ctx.quadraticCurveTo(-11,2,-8,-6);
+      ctx.quadraticCurveTo(0,-12,8,-6); ctx.quadraticCurveTo(11,2,0,10); ctx.fill();
+      ctx.fillStyle="#3a7d1f";
+      ctx.beginPath(); ctx.moveTo(-6,-7); ctx.lineTo(0,-13); ctx.lineTo(6,-7); ctx.lineTo(0,-5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#ffe";
+      for (let i=0;i<5;i++) ctx.fillRect(-5+i*2.5, -2+((i%2)*4), 1.2, 1.8);
     }
     ctx.restore();
   }
@@ -657,52 +883,49 @@ function drawEnemies() {
   for (const e of enemies) {
     if (e.dead) continue;
     if (e.x - camX > VW+40 || e.x+e.w - camX < -40) continue;
+    const wy = waveY(e.x);
     ctx.save();
-    ctx.translate(e.x+e.w/2, e.y+e.h/2 + Math.sin(e.wob)*2);
-    ctx.fillStyle = fuaMode? `hsl(${H(180)},80%,50%)` : (worldIdx===1?"#2c3e70":worldIdx===2?"#7a2c6e":"#5b8c3a");
-    roundRect(-e.w/2,-e.h/2,e.w,e.h,10); ctx.fill();
-    ctx.strokeStyle="rgba(0,0,0,0.4)"; ctx.lineWidth=2; ctx.stroke();
-    ctx.strokeStyle="#111"; ctx.lineWidth=2.5;
-    const ex=8;
-    ctx.beginPath();
-    ctx.moveTo(-ex-4,-8); ctx.lineTo(-ex+4,0); ctx.moveTo(-ex+4,-8); ctx.lineTo(-ex-4,0);
-    ctx.moveTo(ex-4,-8); ctx.lineTo(ex+4,0); ctx.moveTo(ex+4,-8); ctx.lineTo(ex-4,0);
-    ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-8,10); ctx.quadraticCurveTo(0,4,8,10); ctx.stroke();
+    ctx.translate(e.x+e.w/2, e.y+e.h/2 + Math.sin(e.wob)*2 + wy);
+    if (e.type==="julia") {
+      // La Julia: patrulla con torreta que parpadea
+      ctx.fillStyle="#2c3e70";
+      roundRect(-e.w/2,-e.h/2+6,e.w,e.h-6,8); ctx.fill();
+      ctx.fillStyle="#1a2547"; ctx.fillRect(-e.w/2, -2, e.w, 6);
+      ctx.fillStyle = (t%20<10)?"#ff3b3b":"#3b8bff";        // torreta
+      roundRect(-7,-e.h/2-4,14,10,3); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+      ctx.fillText("JULIA", 0, 12);
+      ctx.fillStyle="#cfe0ff";                                // faros
+      ctx.fillRect(e.w/2-6,-6,4,5); ctx.fillRect(-e.w/2+2,-6,4,5);
+    } else {
+      // El Crudo: masa verde de resaca
+      ctx.fillStyle = fuaMode? `hsl(${H(180)},80%,50%)` : "#5b8c3a";
+      roundRect(-e.w/2,-e.h/2,e.w,e.h,10); ctx.fill();
+      ctx.strokeStyle="rgba(0,0,0,0.4)"; ctx.lineWidth=2; ctx.stroke();
+      ctx.strokeStyle="#111"; ctx.lineWidth=2.5;
+      const ex=8;
+      ctx.beginPath();
+      ctx.moveTo(-ex-4,-8); ctx.lineTo(-ex+4,0); ctx.moveTo(-ex+4,-8); ctx.lineTo(-ex-4,0);
+      ctx.moveTo(ex-4,-8); ctx.lineTo(ex+4,0); ctx.moveTo(ex+4,-8); ctx.lineTo(ex-4,0);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8,10); ctx.quadraticCurveTo(0,4,8,10); ctx.stroke();
+    }
     ctx.restore();
   }
-}
-
-function drawGoal() {
-  if (goal.x - camX > VW+80) return;
-  const g=goal;
-  ctx.save(); ctx.translate(g.x+g.w/2, g.y);
-  ctx.strokeStyle="#fff"; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(0,-g.y+GROUND_Y-260); ctx.lineTo(0,0); ctx.stroke();
-  const spin = t*0.02;
-  for(let i=0;i<7;i++){
-    ctx.fillStyle=`hsl(${H(i*51)},90%,55%)`;
-    ctx.save(); ctx.rotate(spin + i*(Math.PI*2/7)); roundRect(-8,0,16,52,6); ctx.fill(); ctx.restore();
-  }
-  ctx.fillStyle=`hsl(${H(0)},90%,60%)`;
-  ctx.beginPath(); ctx.arc(0,44,30,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="#fff"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
-  ctx.fillText(worldIdx===WORLDS.length-1?"🪅":"META",0,48);
-  ctx.restore();
 }
 
 function drawSigns() {
   for (const s of signs) {
     if (s.x - camX > VW+80 || s.x - camX < -120) continue;
-    const y = GROUND_Y-96;
+    const y = GROUND_Y-96 + waveY(s.x);
     ctx.save(); ctx.translate(s.x, y);
     ctx.fillStyle="#6b4423"; ctx.fillRect(-4,0,8,96);
-    ctx.fillStyle=`hsl(${H(200)},60%,30%)`; roundRect(-54,-48,108,62,8); ctx.fill();
+    ctx.fillStyle=`hsl(${H(200)},60%,30%)`; roundRect(-56,-52,112,66,8); ctx.fill();
     ctx.lineWidth=3; ctx.strokeStyle="#ffe600"; ctx.stroke();
-    ctx.fillStyle="#ffe600"; ctx.textAlign="center"; ctx.font="bold 19px 'Comic Sans MS',sans-serif";
+    ctx.fillStyle="#ffe600"; ctx.textAlign="center"; ctx.font="bold 16px 'Comic Sans MS',sans-serif";
     const lines = s.text.split("\n");
-    lines.forEach((ln,i)=> ctx.fillText(ln, 0, -22 + i*19 + (lines.length===1?12:0)));
-    if (s.who){ ctx.font="9px sans-serif"; ctx.fillStyle="#fff"; ctx.fillText("— "+s.who, 0, 27); }
+    lines.forEach((ln,i)=> ctx.fillText(ln, 0, -28 + i*17 + (lines.length===1?14:0)));
+    if (s.who){ ctx.font="9px sans-serif"; ctx.fillStyle="#fff"; ctx.fillText("— "+s.who, 0, 26); }
     ctx.restore();
   }
 }
@@ -710,61 +933,72 @@ function drawSigns() {
 function drawNPCs() {
   for (const n of npcs) {
     if (n.x - camX > VW+60 || n.x - camX < -60) continue;
-    const bounce = Math.sin(n.bob)* (n.kind==="metro"?6:2);
+    const bounce = Math.sin(n.bob)*(n.kind==="metro"?6:2) + waveY(n.x);
     ctx.save(); ctx.translate(n.x, GROUND_Y - 2 + bounce);
-    if (n.kind==="fua")   drawFuaNPC();
-    else if (n.kind==="kanaka") drawKanakaNPC();
-    else if (n.kind==="lore")   drawLoreNPC();
-    else if (n.kind==="metro")  drawMetroNPC();
+    ({fua:drawFuaNPC, kanaka:drawKanakaNPC, lore:drawLoreNPC, metro:drawMetroNPC, eolo:drawEoloNPC})[n.kind]();
     ctx.restore();
   }
 }
 function labelNPC(txt){
   ctx.font="bold 9px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="rgba(0,0,0,0.5)";
-  ctx.fillRect(-30,-78,60,13); ctx.fillStyle="#ffe600"; ctx.fillText(txt,0,-68);
+  ctx.fillRect(-32,-80,64,13); ctx.fillStyle="#ffe600"; ctx.fillText(txt,0,-70);
 }
 function drawFuaNPC(){
-  // palm reader with raised hand + aura
   ctx.fillStyle=`hsl(${H(0)},90%,60%)`; ctx.globalAlpha=0.4;
   ctx.beginPath(); ctx.arc(0,-30,26,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
-  ctx.fillStyle="#7a4a25"; ctx.fillRect(-11,-40,22,40);         // poncho
-  ctx.fillStyle="#e8b98f"; ctx.beginPath(); ctx.arc(0,-52,10,0,Math.PI*2); ctx.fill(); // head
-  ctx.fillStyle="#3a2a1a"; ctx.fillRect(-10,-60,20,5);          // hair
-  ctx.strokeStyle="#e8b98f"; ctx.lineWidth=5; ctx.lineCap="round"; // raised arm + palm
+  ctx.fillStyle="#7a4a25"; ctx.fillRect(-11,-40,22,40);
+  ctx.fillStyle="#e8b98f"; ctx.beginPath(); ctx.arc(0,-52,10,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#3a2a1a"; ctx.fillRect(-10,-60,20,5);
+  ctx.strokeStyle="#e8b98f"; ctx.lineWidth=5; ctx.lineCap="round";
   ctx.beginPath(); ctx.moveTo(8,-38); ctx.lineTo(18,-58); ctx.stroke();
   ctx.fillStyle="#e8b98f"; ctx.beginPath(); ctx.arc(20,-62,6,0,Math.PI*2); ctx.fill();
   labelNPC("El Fua");
 }
 function drawKanakaNPC(){
-  ctx.fillStyle="#2c3e70"; ctx.fillRect(-12,-42,24,42);         // suit
-  ctx.fillStyle="#fff"; ctx.fillRect(-3,-42,6,20);             // shirt
+  // Don Memo de traje, con su fajo de billetes
+  ctx.fillStyle="#2c3e70"; ctx.fillRect(-12,-42,24,42);
+  ctx.fillStyle="#fff"; ctx.fillRect(-3,-42,6,20);
   ctx.fillStyle="#e8b98f"; ctx.beginPath(); ctx.arc(0,-54,10,0,Math.PI*2); ctx.fill();
   ctx.fillStyle="#3a2a1a"; ctx.beginPath(); ctx.moveTo(-8,-49); ctx.quadraticCurveTo(0,-46,8,-49); ctx.fill();
-  ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(-3,-56,1.5,0,7); ctx.arc(3,-56,1.5,0,7); ctx.fill();
-  labelNPC("El Kanaka");
+  ctx.fillStyle="#7ec850"; roundRect(9,-34,10,7,2); ctx.fill();   // fajo de $500
+  labelNPC("Don Memo");
 }
 function drawLoreNPC(){
-  ctx.fillStyle=`hsl(${H(320)},80%,55%)`; ctx.fillRect(-11,-40,22,40); // dress
+  ctx.fillStyle=`hsl(${H(320)},80%,55%)`; ctx.fillRect(-11,-40,22,40);
   ctx.fillStyle="#e8b98f"; ctx.beginPath(); ctx.arc(0,-52,10,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="#5a3a1a"; ctx.fillRect(-11,-62,22,8);                 // hair
-  ctx.fillStyle="#5a3a1a"; ctx.fillRect(9,-58,5,20);
+  ctx.fillStyle="#5a3a1a"; ctx.fillRect(-11,-62,22,8); ctx.fillRect(9,-58,5,20);
   ctx.fillStyle="rgba(255,80,80,0.5)"; ctx.beginPath(); ctx.arc(-5,-49,3,0,7); ctx.arc(5,-49,3,0,7); ctx.fill();
-  ctx.fillStyle="#6cc04a"; ctx.fillRect(11,-42,7,16);                  // bottle in hand
+  ctx.fillStyle="#6cc04a"; ctx.fillRect(11,-42,7,16);
   labelNPC("Lore");
 }
 function drawMetroNPC(){
   const a=Math.sin(t*0.3)*0.5;
-  ctx.fillStyle=`hsl(${H(120)},90%,50%)`; ctx.fillRect(-9,-30,18,30);  // small dancer
+  ctx.fillStyle=`hsl(${H(120)},90%,50%)`; ctx.fillRect(-9,-30,18,30);
   ctx.fillStyle="#e8b98f"; ctx.beginPath(); ctx.arc(0,-40,8,0,Math.PI*2); ctx.fill();
   ctx.strokeStyle=`hsl(${H(200)},90%,60%)`; ctx.lineWidth=4; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(-7,-26); ctx.lineTo(-16,-38-a*8); ctx.stroke();  // arms up
+  ctx.beginPath(); ctx.moveTo(-7,-26); ctx.lineTo(-16,-38-a*8); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(7,-26); ctx.lineTo(16,-38+a*8); ctx.stroke();
   labelNPC("Medio Metro");
 }
+function drawEoloNPC(){
+  // el Dios Eolo controla el viento
+  ctx.fillStyle="#7a8aa8"; ctx.fillRect(-11,-40,22,40);
+  ctx.fillStyle="#e8b98f"; ctx.beginPath(); ctx.arc(0,-52,10,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#cfe0ff"; ctx.lineWidth=3; ctx.lineCap="round";
+  const w=Math.sin(t*0.15)*4;
+  for (let i=0;i<3;i++){
+    ctx.beginPath();
+    ctx.moveTo(14, -50+i*8);
+    ctx.quadraticCurveTo(26+w, -54+i*8, 34+w, -48+i*8);
+    ctx.stroke();
+  }
+  ctx.strokeStyle="#e8b98f"; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(8,-36); ctx.lineTo(16,-50); ctx.stroke();
+  labelNPC("Dios Eolo");
+}
 
-function drawPlayer() {
+function drawPlayerBody() {
   const p=player;
-  ctx.save(); ctx.translate(p.x+p.w/2, p.y+p.h/2); ctx.scale(p.face, 1);
   if (fuaMode) {
     ctx.globalAlpha=0.6;
     for(let i=3;i>=1;i--){
@@ -783,10 +1017,11 @@ function drawPlayer() {
   ctx.strokeStyle="#3a2a1a"; ctx.lineWidth=5; ctx.lineCap="round";
   ctx.beginPath(); ctx.moveTo(-5,12); ctx.lineTo(-5+legSwing,24); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(5,12); ctx.lineTo(5-legSwing,24); ctx.stroke();
-  ctx.fillStyle= fuaMode? `hsl(${H(10)},90%,55%)` : "#c0392b";
+  // serape rojinegro del Atlas 🔴⚫ (puro Guadalajara)
+  ctx.fillStyle= fuaMode? `hsl(${H(10)},90%,55%)` : "#b3121f";
   ctx.beginPath(); ctx.moveTo(-14,14); ctx.lineTo(14,14); ctx.lineTo(10,-6); ctx.lineTo(-10,-6); ctx.closePath(); ctx.fill();
-  ctx.fillStyle= fuaMode? `hsl(${H(180)},90%,60%)` : "#f1c40f"; ctx.fillRect(-13,6,26,4);
-  ctx.fillStyle= fuaMode? `hsl(${H(90)},90%,60%)` : "#2ecc71"; ctx.fillRect(-12,0,24,3);
+  ctx.fillStyle= fuaMode? `hsl(${H(180)},90%,60%)` : "#1a1a1a"; ctx.fillRect(-13,6,26,4);
+  ctx.fillStyle= fuaMode? `hsl(${H(90)},90%,60%)` : "#f1c40f"; ctx.fillRect(-12,0,24,3);
   ctx.fillStyle="#e8b98f"; ctx.beginPath(); ctx.arc(0,-16,11,0,Math.PI*2); ctx.fill();
   ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(-4,-18,3,0,7); ctx.arc(4,-18,3,0,7); ctx.fill();
   ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(-3,-18,1.5,0,7); ctx.arc(5,-18,1.5,0,7); ctx.fill();
@@ -797,7 +1032,32 @@ function drawPlayer() {
   ctx.beginPath(); ctx.ellipse(0,-24,20,6,0,0,Math.PI*2); ctx.fill();
   ctx.beginPath(); ctx.moveTo(-9,-24); ctx.quadraticCurveTo(0,-40,9,-24); ctx.closePath(); ctx.fill();
   ctx.fillStyle= fuaMode? `hsl(${H(0)},90%,60%)`:"#f1c40f"; ctx.fillRect(-9,-26,18,3);
+  // aureola de San Canaca si recuperaste los $50,000
+  if (blessed) {
+    ctx.strokeStyle="#ffe600"; ctx.lineWidth=3; ctx.globalAlpha=0.85;
+    ctx.beginPath(); ctx.ellipse(0,-44,14,4,0,0,Math.PI*2); ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+}
+
+function drawPlayer() {
+  const p=player;
+  const wy = waveY(p.x);
+  ctx.save();
+  ctx.translate(p.x+p.w/2, p.y+p.h/2 + wy);
+  ctx.scale(p.face, 1);
+  drawPlayerBody();
   ctx.restore();
+  // visión doble: el fantasma de la peda
+  if (distortAmp > 0.3) {
+    const gdx = Math.sin(t*0.11) * 14 * distortAmp;
+    ctx.save();
+    ctx.translate(p.x+p.w/2 + gdx, p.y+p.h/2 + wy + Math.cos(t*0.09)*4*distortAmp);
+    ctx.scale(p.face, 1);
+    ctx.globalAlpha = (distortAmp-0.3)*0.5;
+    drawPlayerBody();
+    ctx.restore();
+  }
 }
 
 function drawParticles() {
@@ -827,23 +1087,29 @@ function drawForegroundFX() {
     const g = ctx.createRadialGradient(VW/2,VH/2,80, VW/2,VH/2,VW/2);
     g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,`hsl(${H(180)},100%,50%)`);
     ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH); ctx.globalAlpha=1;
+  } else if (distortAmp > 0.5) {
+    // viñeta de borrachera
+    ctx.globalAlpha = (distortAmp-0.5)*0.5;
+    const g = ctx.createRadialGradient(VW/2,VH/2,140, VW/2,VH/2,VW*0.62);
+    g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,`hsla(${H(280)},80%,25%,0.9)`);
+    ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH); ctx.globalAlpha=1;
   }
 }
 
 function drawBanner() {
   if (bannerTimer<=0) return;
-  const a = Math.min(1, bannerTimer/40) * Math.min(1,(150-bannerTimer)/15+0.2);
+  const a = Math.min(1, bannerTimer/40) * Math.min(1,(190-bannerTimer)/15+0.2);
   ctx.globalAlpha = Math.min(1,a);
-  ctx.fillStyle="rgba(0,0,0,0.55)"; ctx.fillRect(0,VH*0.32,VW,90);
+  ctx.fillStyle="rgba(0,0,0,0.55)"; ctx.fillRect(0,VH*0.30,VW,92);
   ctx.textAlign="center";
-  ctx.fillStyle=`hsl(${H(0)},100%,70%)`; ctx.font="bold 26px 'Comic Sans MS',sans-serif";
-  ctx.fillText(bannerText, VW/2, VH*0.32+38);
-  ctx.fillStyle="#fff"; ctx.font="italic 14px 'Comic Sans MS',sans-serif";
-  ctx.fillText(bannerSub, VW/2, VH*0.32+64);
+  ctx.fillStyle=`hsl(${H(0)},100%,70%)`; ctx.font="bold 25px 'Comic Sans MS',sans-serif";
+  ctx.fillText(bannerText, VW/2, VH*0.30+38);
+  ctx.fillStyle="#fff"; ctx.font="italic 13px 'Comic Sans MS',sans-serif";
+  ctx.fillText(bannerSub, VW/2, VH*0.30+66);
   ctx.globalAlpha=1;
 }
 
-/* ---------------- Loop ---------------- */
+/* ---------------- Bucle ---------------- */
 let last=performance.now(), acc=0; const STEP=1000/60;
 function loop(now){
   acc += now-last; last=now; if (acc>200) acc=200;
