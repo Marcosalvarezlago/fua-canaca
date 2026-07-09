@@ -1,27 +1,38 @@
 # 🌵🍺 ¡FUA! La Leyenda del Canaca
 
-Runner infinito 2D psicodélico en honor a los memes inmortales de la peda mexicana:
-**El Canaca / San Canaca** (Don Memo, El Salto, Jalisco — *«¿Y qué? ¡No he chocado!»*),
-**El Fua** (Julio César Segura, Tepic — la *Fuerza Universal Aplicada*),
-con cameos de **Lore**, **Medio Metro** y el **Dios Eolo**.
+Runner infinito 2D psicodélico con las voces inmortales de la peda mexicana:
+**El Canaca** (Guillermo López Langarica, *El Show de la Barandilla*, 2002),
+**El Fua** (Julio César Segura, Tepic, 2011 — la *Fuerza Universal Aplicada*),
+el **Dios Eolo** (*«¡Yo poleo con la gente mala!»*), el **Tranquilamente**,
+y cameos de **Lore** y **Medio Metro**. Los personajes **hablan** (síntesis de
+voz del navegador, es-MX) y sueltan sus frases transcritas de los videos reales.
 
 ## 🎮 La mecánica
 
-- **Objetivo: llegar lo más lejos posible** (récord guardado en tu navegador).
-- Las **chelas y tequila** suben el **Nivel de Peda**: corres más rápido…
-  pero la pantalla se **distorsiona**: visión doble, cámara tambaleante, todo ondula 🥴.
-- Grita **¡FUA!** para sacar el carácter del estómago: tumba enemigos y te
-  despeja un poco (gasta peda). Con la barra llena → **MODO FUA** 🌈:
-  claridad total, vuelo e invencibilidad.
-- Recupera tus **$50,000** en billetes de $500 (los que le quitaron a Don Memo):
-  si lo logras, **San Canaca te bendice** 😇.
-- Junta **fresas de PROMEGA** 🍓 (+3 m), pisa a **El Crudo**…
-  y que **La Julia** no te amarre como puerco. *A la ley no se le pisa.*
+- **Objetivo: llegar lo más lejos posible.** Los metros son los metros — solo
+  avanzar cuenta (récord guardado en tu navegador).
+- **Tres sustancias, tres barras, tres poderes:**
+  - 🍺 **Peda** (chelas, tequila): corres más rápido… pero la cámara se tambalea
+    y lo ves todo doble.
+  - 🌿 **Fumada** (churros): flotas más… pero la pantalla respira y la cámara
+    se vuelve perezosa.
+  - 🌵 **Peyote**: los colores enloquecen y el mundo ondula.
+- Con una barra **llena**, grita **¡FUA!** y desbloqueas su **modo sayayin**
+  (unos segundos):
+  - 🌈 **MODO FUA**: inmortal, volando, claridad total.
+  - 💨 **MODO HUMO**: eres fantasma (los enemigos te atraviesan) y saltas infinito.
+  - 🍄 **MODO PEYOTE**: el mundo entero va a cámara lenta.
+  - 🐍✨ **¿Las tres llenas? MODO QUETZALCÓATL**: todo a la vez.
+- Sin barra llena, el grito **¡FUA!** gasta 10 de peda: te despeja y tumba enemigos.
+- Recupera los **$50,000** de Don Memo en billetes de $500: si lo logras,
+  **San Canaca te bendice** (las tres barras se llenan de golpe 😇).
+- Pisa a **El Crudo**; a **La Julia** ni la pises ni la toques —
+  *«¡me amarraron como puerco!»*.
 
 ## ⌨️ Controles
 
-**Teclado**: `←` `→` (o `A`/`D`) para moverte · `Espacio`/`↑`/`W` salto · `F` o `Shift` = ¡FUA!
-**Móvil**: botones en pantalla ◀ ▶ FUA ⤴
+**Teclado**: `←` `→` (o `A`/`D`) · salto `Espacio`/`↑`/`W` · ¡FUA! `F` o `Shift`
+**Móvil**: botones en pantalla ◀ ▶ FUA ⤴ · 🔊 arriba a la derecha silencia las voces
 
 ## 🕹️ Jugar en local
 
