@@ -3,8 +3,8 @@
 Runner infinito 2D psicodélico con las voces inmortales de la peda mexicana:
 **El Canaca** (Guillermo López Langarica, *El Show de la Barandilla*, 2002),
 **El Fua** (Julio César Segura, Tepic, 2011 — la *Fuerza Universal Aplicada*),
-el **Dios Eolo** (*«¡Yo poleo con la gente mala!»*), el **Tranquilamente**,
-y cameos de **Lore** y **Medio Metro**. Los personajes **hablan** (síntesis de
+el **Dios Eolo** (*«¡Yo poleo con la gente mala!»*), el **Tranquilamente**
+y **Lore**. Los personajes **hablan** (síntesis de
 voz del navegador, es-MX) y sueltan sus frases transcritas de los videos reales.
 
 ## 🎮 La mecánica
@@ -19,7 +19,9 @@ voz del navegador, es-MX) y sueltan sus frases transcritas de los videos reales.
     se vuelve perezosa.
   - 🌵 **Peyote**: los colores enloquecen y el mundo ondula.
   - ❄️ **Perico** (grapas): vas MUCHO más rápido… pero todo vibra.
-- Con una barra **llena**, grita **¡FUA!** y desbloqueas su **modo sayayin**:
+- Cuando una barra se llena, **su icono aparece pulsando en pantalla y el botón
+  FUA se vuelve dorado con el símbolo de la sustancia**: pulsa **¡FUA!** y
+  desbloqueas su **modo sayayin**:
   - 🌈 **MODO FUA**: inmortal, volando, claridad total.
   - 💨 **MODO HUMO**: eres fantasma (los enemigos te atraviesan) y saltas infinito.
   - 🍄 **MODO PEYOTE**: el mundo entero va a cámara lenta.
