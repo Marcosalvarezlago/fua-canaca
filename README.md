@@ -11,23 +11,28 @@ voz del navegador, es-MX) y sueltan sus frases transcritas de los videos reales.
 
 - **Objetivo: llegar lo más lejos posible.** Los metros son los metros — solo
   avanzar cuenta (récord guardado en tu navegador).
-- **Tres sustancias, tres barras, tres poderes:**
-  - 🍺 **Peda** (chelas, tequila): corres más rápido… pero la cámara se tambalea
-    y lo ves todo doble.
-  - 🌿 **Fumada** (churros): flotas más… pero la pantalla respira y la cámara
+- **Cuatro sustancias, cuatro barras** (toca una barra en el juego para ver su
+  ficha completa — el juego se pausa):
+  - 🍺 **Peda** (chelas, tequila): alimenta el grito ¡FUA!… pero la cámara se
+    tambalea y lo ves todo doble.
+  - 🌿 **Mota** (churros): flotas más… pero la pantalla respira y la cámara
     se vuelve perezosa.
   - 🌵 **Peyote**: los colores enloquecen y el mundo ondula.
-- Con una barra **llena**, grita **¡FUA!** y desbloqueas su **modo sayayin**
-  (unos segundos):
+  - ❄️ **Perico** (grapas): vas MUCHO más rápido… pero todo vibra.
+- Con una barra **llena**, grita **¡FUA!** y desbloqueas su **modo sayayin**:
   - 🌈 **MODO FUA**: inmortal, volando, claridad total.
   - 💨 **MODO HUMO**: eres fantasma (los enemigos te atraviesan) y saltas infinito.
   - 🍄 **MODO PEYOTE**: el mundo entero va a cámara lenta.
-  - 🐍✨ **¿Las tres llenas? MODO QUETZALCÓATL**: todo a la vez.
+  - ⚡ **MODO PERICO**: velocidad turbo y saltos más largos… sin protección.
+  - 🐍✨ **¿Las cuatro llenas? MODO QUETZALCÓATL**: todo a la vez.
 - Sin barra llena, el grito **¡FUA!** gasta 10 de peda: te despeja y tumba enemigos.
-- Recupera los **$50,000** de Don Memo en billetes de $500: si lo logras,
-  **San Canaca te bendice** (las tres barras se llenan de golpe 😇).
-- Pisa a **El Crudo**; a **La Julia** ni la pises ni la toques —
-  *«¡me amarraron como puerco!»*.
+- Recupera los **$50,000** del Canaca en billetes de $500: si lo logras,
+  **San Canaca te bendice** (las cuatro barras se llenan de golpe 😇).
+- **Bestiario** (la dificultad crece con los metros): pisa a **El Crudo**;
+  esquiva al **Zopilote** que ondula por el aire y al **Chupacabras** que brinca
+  hacia ti; y a **La Julia** ni la pises ni la toques — *«¡me amarraron como puerco!»*.
+- **Eventos aleatorios**: el viento del Dios Eolo, lluvias de chelas y
+  operativos de La Julia.
 
 ## ⌨️ Controles
 
