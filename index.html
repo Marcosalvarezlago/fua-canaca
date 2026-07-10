@@ -542,12 +542,16 @@ const store = {
 let recMoney = store.get("fua_rec_money");   // máximo dinero recuperado
 let recWinM  = store.get("fua_rec_win_m");   // victoria en menos metros (0 = nunca)
 
-/* ---------------- Ranking (local por defecto; global con un backend CORS) ----
-   Para activar el ranking GLOBAL entre todos los jugadores, pon aquí la URL de
-   un almacén JSON con CORS (p. ej. jsonbin.io, Firebase, Supabase o backend
-   propio) que responda GET (leer) y PUT (guardar) el objeto {scores:[...]}.
-   Vacío = ranking local de este dispositivo. -------------------------------- */
-const LB_URL = "";
+/* ---------------- Ranking (local por defecto; GLOBAL con jsonbin.io) ----------
+   Para el ranking GLOBAL entre todos los jugadores (gratis, ~2 min):
+     1) Crea cuenta en https://jsonbin.io
+     2) Crea un "bin" con contenido:  {"scores":[]}   → copia su BIN ID
+     3) En "API Keys" copia tu X-Master-Key (o una Access Key con read+update)
+     4) Pega ambos aquí abajo. Con esto + el juego en una URL web, el ranking
+        se vuelve global solo.
+   Vacíos = ranking local de este dispositivo. ------------------------------- */
+const LB = { binId: "", key: "" };
+const LB_ON = () => !!(LB.binId && LB.key);
 let username = "";
 try { username = localStorage.getItem("fua_user") || ""; } catch(e){}
 function commitUser(){
@@ -577,12 +581,14 @@ function localBoard(set){
   } catch(e){ return []; }
 }
 async function lbGet(){
-  if (!LB_URL) return {scores: localBoard(), online:false};
+  if (!LB_ON()) return {scores: localBoard(), online:false};
   try {
-    const r = await fetch(LB_URL, {cache:"no-store"});
+    const r = await fetch(`https://api.jsonbin.io/v3/b/${LB.binId}/latest`,
+      {headers:{"X-Master-Key":LB.key}, cache:"no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
-    return {scores: Array.isArray(d.scores) ? d.scores : [], online:true};
+    const rec = d.record || {};
+    return {scores: Array.isArray(rec.scores) ? rec.scores : [], online:true};
   } catch(e){ return {scores: localBoard(), online:false}; }
 }
 async function lbSubmit(entry){
@@ -593,7 +599,11 @@ async function lbSubmit(entry){
   const merged = sortBoard(Object.values(byName)).slice(0, 25);
   localBoard(merged);
   if (online){
-    try { await fetch(LB_URL, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({scores:merged})}); } catch(e){}
+    try {
+      await fetch(`https://api.jsonbin.io/v3/b/${LB.binId}`,
+        {method:"PUT", headers:{"X-Master-Key":LB.key, "Content-Type":"application/json"},
+         body:JSON.stringify({scores:merged})});
+    } catch(e){}
   }
   return {scores: merged, online};
 }
