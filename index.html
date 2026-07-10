@@ -202,8 +202,7 @@
     box-shadow: 0 4px 0 #a06a10; white-space: nowrap;
   }
   #reg-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #a06a10; }
-  #reg-hint { font-size: clamp(10px,2.6vw,12px); opacity: 0.6; font-style: italic; }
-  #reg.saved #reg-row, #reg.saved #reg-hint { display: none; }
+  #reg.saved #reg-row { display: none; }
   #reg-done { display: none; font-family: var(--disp); color: var(--gold); font-size: clamp(13px,3.4vw,16px); }
   #reg.saved #reg-done { display: block; }
 
@@ -238,22 +237,29 @@
     color: var(--gold); text-shadow: 3px 3px 0 rgba(0,0,0,0.6); letter-spacing: 2px;
   }
   .newrecord { color: #9fe8a0; font-family: var(--disp); animation: wobble 1.2s ease-in-out infinite; }
+  /* la pantalla de fin usa un título más contenido que el del menú */
+  #end-title { font-size: clamp(23px, 6vw, 46px); }
+  #end-msg { font-size: clamp(13px, 3.4vw, 18px); }
 
   /* Pantallas bajas (móvil en horizontal): alinear arriba + scroll y encoger,
      para que el menú y la pantalla de reinicio queden bien encuadrados */
   @media (max-height: 500px) {
-    .screen { justify-content: flex-start; gap: 7px; padding: 10px 16px; }
+    .screen { justify-content: flex-start; gap: 6px; padding: 10px 16px; }
     .halo { display: none; }
     .title { font-size: clamp(26px, 8vh, 40px); text-shadow: 3px 3px 0 var(--pink), 6px 6px 0 var(--cyan); }
+    #end-title { font-size: clamp(20px, 6.5vh, 32px) !important; text-shadow: 2px 2px 0 var(--pink), 4px 4px 0 var(--cyan); }
     .subtitle { font-size: clamp(13px, 4.5vh, 18px); }
     .play-btn { margin-top: 2px; padding: 9px 34px; font-size: clamp(16px, 5vh, 22px); }
-    .emojis { font-size: clamp(20px, 6vh, 30px); }
+    .emojis { font-size: clamp(18px, 5vh, 26px); }
     .stat-big { font-size: clamp(20px, 6vh, 32px); }
     .hint { font-size: clamp(11px, 3.6vh, 14px); line-height: 1.4; }
-    #end-msg { font-size: clamp(12px, 3.8vh, 16px) !important; }
-    #board { padding: 8px 12px; }
-    #board-list { max-height: 34vh; overflow-y: auto; }
+    #end-msg { font-size: clamp(12px, 3.8vh, 15px) !important; }
+    #board { padding: 7px 12px; }
+    #board-title { font-size: clamp(11px, 3.4vh, 14px); }
+    #board-list { max-height: 26vh; overflow-y: auto; }
+    #board-list li { padding: 2px 6px; }
     #reg-label { font-size: clamp(10px, 3.4vh, 13px); }
+    #reg-input, #reg-btn { padding-top: 7px; padding-bottom: 7px; }
   }
 </style>
 </head>
@@ -318,17 +324,15 @@
   <!-- Fin -->
   <div id="end" class="screen hidden">
     <div id="end-emoji" class="emojis">🥴</div>
-    <div id="end-title" class="title" style="font-size:clamp(24px,6.5vw,52px)"></div>
+    <div id="end-title" class="title"></div>
     <div id="end-dist" class="stat-big"></div>
-    <div id="end-msg" class="subtitle" style="font-size:clamp(13px,3.5vw,19px)"></div>
-    <div id="end-record" class="hint"></div>
+    <div id="end-msg" class="subtitle"></div>
     <div id="reg">
-      <div id="reg-label">¿ENTRAS AL RANKING? ESCRIBE TU NOMBRE</div>
+      <div id="reg-label">¿ENTRAS AL RANKING?</div>
       <div id="reg-row">
-        <input id="reg-input" maxlength="14" autocomplete="off" spellcheck="false" placeholder="El Compa…">
+        <input id="reg-input" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Tu nombre…">
         <button id="reg-btn">GUARDAR</button>
       </div>
-      <div id="reg-hint">si no lo guardas, tu marca no entra en el ranking</div>
       <div id="reg-done"></div>
     </div>
     <div id="board">
@@ -337,7 +341,6 @@
       <div id="board-note"></div>
     </div>
     <button id="restart" class="play-btn">OTRA VEZ</button>
-    <div class="credit">San Canaca, cuídame en la peda 😇🍺 · Comparte por WhatsApp 📲</div>
   </div>
 </div>
 
@@ -874,14 +877,10 @@ function winGame() {
   if (money > recMoney) { recMoney = money; store.set("fua_rec_money", money); }
   document.getElementById("hud").classList.add("hidden");
   document.getElementById("end-emoji").textContent = "💵😇🎉";
-  document.getElementById("end-title").textContent = "¡RECUPERASTE TUS 50 MIL PESOS!";
+  document.getElementById("end-title").textContent = "¡RECUPERASTE LOS 50 MIL!";
   document.getElementById("end-dist").textContent = "$50,000";
-  document.getElementById("end-msg").innerHTML =
-    "«¡Cien billetes de a quinientos!» — y esta vez nadie te los quita.<br>" +
-    "📍 Lo lograste en <b>" + m + " m</b>. El Canaca descansa… tranquilamente.";
-  document.getElementById("end-record").innerHTML = isRecord
-    ? "<span class='newrecord'>🏆 ¡NUEVO RÉCORD! $50,000 en solo " + m + " m</span>"
-    : "🏆 Tu mejor marca: <b>$50,000 en " + recWinM + " m</b>";
+  document.getElementById("end-msg").innerHTML = "📍 en <b>" + m + " m</b> · " +
+    (isRecord ? "<span class='newrecord'>¡NUEVO RÉCORD!</span>" : "tu mejor: " + recWinM + " m");
   document.getElementById("end").classList.remove("hidden");
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.18,"square",0.14),i*130));
   speak("Traía cien billetes de quinientos", "canaca");
@@ -904,14 +903,9 @@ function endGame(cause) {
   document.getElementById("end-emoji").textContent = E.e;
   document.getElementById("end-title").textContent = E.t;
   document.getElementById("end-dist").textContent = "💵 $" + money.toLocaleString("es-MX");
-  document.getElementById("end-msg").innerHTML =
-    E.q + "<br>Te faltaban <b>$" + (MONEY_GOAL-money).toLocaleString("es-MX") +
-    "</b> para los $50,000 · 📍 " + metersNow() + " m recorridos.";
-  document.getElementById("end-record").innerHTML = isRecord
-    ? "<span class='newrecord'>🏆 ¡RÉCORD DE BILLETES! $" + money.toLocaleString("es-MX") + " recuperados</span>"
-    : (recWinM > 0
-        ? "🏆 Tu mejor marca: <b>$50,000 en " + recWinM + " m</b>"
-        : "🏆 Récord de billetes: <b>$" + recMoney.toLocaleString("es-MX") + "</b> — «sácalo del estómago» y vuelve.");
+  document.getElementById("end-msg").innerHTML = "📍 " + metersNow() + " m · te faltaron <b>$" +
+    (MONEY_GOAL-money).toLocaleString("es-MX") + "</b>" +
+    (isRecord ? " · <span class='newrecord'>¡tu récord!</span>" : "");
   document.getElementById("end").classList.remove("hidden");
   sfxHurt();
   if (E.v) speak(E.v, E.w);
