@@ -40,17 +40,17 @@ sus frases transcritas literalmente de los videos reales.
 - **Eventos aleatorios**: el viento del Dios Eolo, lluvias de chelas y
   operativos de los judiciales.
 
-## 🏆 Nombre de jugador y ranking
+## 🏆 Ranking
 
-Escribe tu **nombre** en el menú. Al terminar cada partida ves el **ranking de
-los mejores** (los que recuperaron los $50,000, ordenados por menos metros; si
-nadie ha ganado aún, por más billetes). Durante la partida solo ves tu récord.
+Durante la partida solo ves **tu récord personal**. Al terminar ves el
+**ranking de los mejores** (los que recuperaron los $50,000, ordenados por
+menos metros; si nadie ha ganado aún, por más billetes). Para entrar al
+ranking, **escribe tu nombre y pulsa GUARDAR** al final de la partida —
+si no lo guardas, tu marca no se registra.
 
-Por defecto el ranking es **local de tu dispositivo**. Para hacerlo **global**
-(que todos los jugadores compartan tabla), publica el juego en una URL real
-(GitHub Pages / Netlify) y pon en `LB_URL` (arriba del `<script>`) un almacén
-JSON con **CORS** (jsonbin.io, Firebase, Supabase…) que sirva GET/PUT de
-`{scores:[...]}`.
+El ranking es **global** (todos los jugadores comparten tabla) vía un bin de
+**jsonbin.io** configurado en `LB = { binId, key }` arriba del `<script>`.
+Con `LB` vacío, el ranking es local de cada dispositivo.
 
 ## ⌨️ Controles
 

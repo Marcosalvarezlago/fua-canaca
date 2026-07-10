@@ -182,21 +182,30 @@
     border-left: 3px solid var(--gold); padding-left: 14px; text-align: left;
     transition: opacity 0.4s;
   }
-  /* usuario */
-  #user-box { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-  #user-label {
-    font-family: var(--disp); font-size: clamp(10px,2.6vw,13px);
-    letter-spacing: 2px; color: var(--cyan);
-  }
-  #user-input {
-    font-family: var(--disp); font-size: clamp(16px,4.2vw,22px); text-align: center;
+  /* registro al final de la partida */
+  #reg { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+  #reg-label { font-family: var(--disp); font-size: clamp(11px,2.9vw,14px); letter-spacing: 1.5px; color: var(--cyan); }
+  #reg-row { display: flex; gap: 8px; width: min(88vw, 360px); }
+  #reg-input {
+    flex: 1; min-width: 0;
+    font-family: var(--disp); font-size: clamp(15px,4vw,20px); text-align: center;
     color: var(--cream); background: rgba(0,0,0,0.4);
     border: 2px solid rgba(255,246,229,0.4); border-radius: 12px;
-    padding: 8px 16px; width: min(78vw, 280px); outline: none;
-    letter-spacing: 1px;
+    padding: 10px 12px; outline: none; letter-spacing: 1px;
   }
-  #user-input:focus { border-color: var(--gold); box-shadow: 0 0 16px rgba(255,210,63,0.4); }
-  #user-input::placeholder { color: rgba(255,246,229,0.35); }
+  #reg-input:focus { border-color: var(--gold); box-shadow: 0 0 16px rgba(255,210,63,0.4); }
+  #reg-input::placeholder { color: rgba(255,246,229,0.35); }
+  #reg-btn {
+    font-family: var(--disp); font-size: clamp(13px,3.4vw,17px); letter-spacing: 1px;
+    color: var(--ink); background: linear-gradient(180deg, var(--gold), #ffb62e);
+    border: 0; border-radius: 12px; padding: 0 18px; cursor: pointer;
+    box-shadow: 0 4px 0 #a06a10; white-space: nowrap;
+  }
+  #reg-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #a06a10; }
+  #reg-hint { font-size: clamp(10px,2.6vw,12px); opacity: 0.6; font-style: italic; }
+  #reg.saved #reg-row, #reg.saved #reg-hint { display: none; }
+  #reg-done { display: none; font-family: var(--disp); color: var(--gold); font-size: clamp(13px,3.4vw,16px); }
+  #reg.saved #reg-done { display: block; }
 
   /* ranking */
   #board {
@@ -274,10 +283,6 @@
     <div class="halo">😇</div>
     <div class="title">¡FUA!</div>
     <div class="subtitle">La Leyenda del Canaca<br><small>con las voces inmortales de la peda mexicana</small></div>
-    <div id="user-box">
-      <label id="user-label" for="user-input">TU NOMBRE DE JUGADOR</label>
-      <input id="user-input" maxlength="14" autocomplete="off" spellcheck="false" placeholder="El Compa…">
-    </div>
     <button id="start" class="play-btn">JUGAR</button>
     <div class="chips">
       <span class="chip">🍺 <b>peda</b> · el grito</span>
@@ -306,6 +311,15 @@
     <div id="end-dist" class="stat-big"></div>
     <div id="end-msg" class="subtitle" style="font-size:clamp(13px,3.5vw,19px)"></div>
     <div id="end-record" class="hint"></div>
+    <div id="reg">
+      <div id="reg-label">¿ENTRAS AL RANKING? ESCRIBE TU NOMBRE</div>
+      <div id="reg-row">
+        <input id="reg-input" maxlength="14" autocomplete="off" spellcheck="false" placeholder="El Compa…">
+        <button id="reg-btn">GUARDAR</button>
+      </div>
+      <div id="reg-hint">si no lo guardas, tu marca no entra en el ranking</div>
+      <div id="reg-done"></div>
+    </div>
     <div id="board">
       <div id="board-title">🏆 LOS QUE RECUPERARON EL DINERO</div>
       <ol id="board-list"></ol>
@@ -554,12 +568,8 @@ const LB = { binId: "6a509d3df5f4af5e297b6727", key: "$2a$10$0nBO1itg9g582ww1r7j
 const LB_ON = () => !!(LB.binId && LB.key);
 let username = "";
 try { username = localStorage.getItem("fua_user") || ""; } catch(e){}
-function commitUser(){
-  const el = document.getElementById("user-input");
-  const v = (el && el.value || "").trim().replace(/\s+/g," ").slice(0,14);
-  username = v || "Anónimo";
-  try { localStorage.setItem("fua_user", username); } catch(e){}
-}
+let pendingEntry = null;   // la marca de la última partida, aún SIN inscribir
+function sanitizeName(s){ return (s||"").trim().replace(/\s+/g," ").slice(0,14); }
 // entrada: {name, won, m, money}. Mejor: ganar manda; entre victorias, menos metros; si no, más dinero.
 function betterEntry(a, b){
   if (!b) return a; if (!a) return b;
@@ -607,12 +617,9 @@ async function lbSubmit(entry){
   }
   return {scores: merged, online};
 }
-async function showLeaderboard(entry){
+function renderBoard(scores, myName){
   const list = document.getElementById("board-list");
-  const note = document.getElementById("board-note");
   const title = document.getElementById("board-title");
-  list.innerHTML = "<li style='justify-content:center;opacity:.6'>cargando ranking…</li>";
-  const {scores, online} = await lbSubmit(entry);
   const wins = scores.filter(s=>s.won);
   const useWins = wins.length > 0;
   const top = (useWins ? wins : scores).slice(0, 10);
@@ -620,20 +627,50 @@ async function showLeaderboard(entry){
   list.innerHTML = "";
   if (!top.length) {
     list.innerHTML = "<li style='justify-content:center;opacity:.6'>sé el primero, compa…</li>";
-  } else {
-    for (const s of top){
-      const li = document.createElement("li");
-      if (s.name === entry.name) li.className = "me";
-      const sc = s.won ? ("$50,000 · " + s.m + " m") : ("$" + (s.money||0).toLocaleString("es-MX"));
-      const nm = document.createElement("span"); nm.className = "bl-name"; nm.textContent = s.name;
-      const scE = document.createElement("span"); scE.className = "bl-score"; scE.textContent = sc;
-      li.appendChild(nm); li.appendChild(scE);
-      list.appendChild(li);
-    }
+    return;
   }
+  for (const s of top){
+    const li = document.createElement("li");
+    if (myName && s.name === myName) li.className = "me";
+    const sc = s.won ? ("$50,000 · " + s.m + " m") : ("$" + (s.money||0).toLocaleString("es-MX"));
+    const nm = document.createElement("span"); nm.className = "bl-name"; nm.textContent = s.name;
+    const scE = document.createElement("span"); scE.className = "bl-score"; scE.textContent = sc;
+    li.appendChild(nm); li.appendChild(scE);
+    list.appendChild(li);
+  }
+}
+// Al terminar: muestra la tabla SIN inscribir, y ofrece guardar el nombre.
+async function openEndBoard(entry){
+  pendingEntry = entry;
+  const reg = document.getElementById("reg");
+  reg.classList.remove("saved");
+  const inp = document.getElementById("reg-input");
+  inp.value = username; inp.disabled = false;
+  document.getElementById("reg-btn").disabled = false;
+  const list = document.getElementById("board-list");
+  const note = document.getElementById("board-note");
+  list.innerHTML = "<li style='justify-content:center;opacity:.6'>cargando ranking…</li>";
+  const {scores, online} = await lbGet();   // solo leer, NO guardar todavía
+  renderBoard(scores, null);
   note.textContent = online
     ? "ranking global · en vivo 🌎"
     : "ranking de este dispositivo · el global se activa al publicarlo en la web";
+}
+// Solo cuando el jugador pulsa GUARDAR se inscribe su marca.
+async function registerScore(){
+  if (!pendingEntry) return;
+  const inp = document.getElementById("reg-input");
+  const name = sanitizeName(inp.value);
+  if (!name){ inp.focus(); return; }
+  username = name;
+  try { localStorage.setItem("fua_user", name); } catch(e){}
+  document.getElementById("reg-btn").disabled = true;
+  inp.disabled = true;
+  const {scores} = await lbSubmit(Object.assign({name}, pendingEntry));
+  renderBoard(scores, name);
+  document.getElementById("reg-done").textContent = "🏆 ¡Guardado como " + name + "!";
+  document.getElementById("reg").classList.add("saved");
+  pendingEntry = null;
 }
 
 /* ---------------- Estado ---------------- */
@@ -805,7 +842,6 @@ function fireEvent(){
 /* ---------------- Inicio / fin ---------------- */
 function startGame() {
   ensureAudio();
-  commitUser();
   platforms=[]; pickups=[]; enemies=[]; npcs=[];
   particles.length=0; barks.length=0;
   player.x=60; player.y=GROUND_Y-46; player.vx=0; player.vy=0;
@@ -848,7 +884,7 @@ function winGame() {
   document.getElementById("end").classList.remove("hidden");
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.18,"square",0.14),i*130));
   speak("Traía cien billetes de quinientos", "canaca");
-  showLeaderboard({name:username, won:true, m:m, money:MONEY_GOAL});
+  openEndBoard({won:true, m:m, money:MONEY_GOAL});
 }
 
 function endGame(cause) {
@@ -878,11 +914,12 @@ function endGame(cause) {
   document.getElementById("end").classList.remove("hidden");
   sfxHurt();
   if (E.v) speak(E.v, E.w);
-  showLeaderboard({name:username, won:false, m:metersNow(), money:money});
+  openEndBoard({won:false, m:metersNow(), money:money});
 }
-(function(){ const el=document.getElementById("user-input"); if (el && username) el.value = username; })();
 document.getElementById("start").addEventListener("click", startGame);
 document.getElementById("restart").addEventListener("click", startGame);
+document.getElementById("reg-btn").addEventListener("click", (e)=>{ e.stopPropagation(); registerScore(); });
+document.getElementById("reg-input").addEventListener("keydown", (e)=>{ if (e.key==="Enter") registerScore(); });
 
 document.querySelectorAll(".bar-row").forEach(row => {
   row.addEventListener("click", e => {
