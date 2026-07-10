@@ -238,6 +238,23 @@
     color: var(--gold); text-shadow: 3px 3px 0 rgba(0,0,0,0.6); letter-spacing: 2px;
   }
   .newrecord { color: #9fe8a0; font-family: var(--disp); animation: wobble 1.2s ease-in-out infinite; }
+
+  /* Pantallas bajas (móvil en horizontal): alinear arriba + scroll y encoger,
+     para que el menú y la pantalla de reinicio queden bien encuadrados */
+  @media (max-height: 500px) {
+    .screen { justify-content: flex-start; gap: 7px; padding: 10px 16px; }
+    .halo { display: none; }
+    .title { font-size: clamp(26px, 8vh, 40px); text-shadow: 3px 3px 0 var(--pink), 6px 6px 0 var(--cyan); }
+    .subtitle { font-size: clamp(13px, 4.5vh, 18px); }
+    .play-btn { margin-top: 2px; padding: 9px 34px; font-size: clamp(16px, 5vh, 22px); }
+    .emojis { font-size: clamp(20px, 6vh, 30px); }
+    .stat-big { font-size: clamp(20px, 6vh, 32px); }
+    .hint { font-size: clamp(11px, 3.6vh, 14px); line-height: 1.4; }
+    #end-msg { font-size: clamp(12px, 3.8vh, 16px) !important; }
+    #board { padding: 8px 12px; }
+    #board-list { max-height: 34vh; overflow-y: auto; }
+    #reg-label { font-size: clamp(10px, 3.4vh, 13px); }
+  }
 </style>
 </head>
 <body>
@@ -282,26 +299,20 @@
   <div id="menu" class="screen">
     <div class="halo">😇</div>
     <div class="title">¡FUA!</div>
-    <div class="subtitle">La Leyenda del Canaca<br><small>con las voces inmortales de la peda mexicana</small></div>
+    <div class="subtitle">La Leyenda del Canaca</div>
     <button id="start" class="play-btn">JUGAR</button>
-    <div class="chips">
-      <span class="chip">🍺 <b>peda</b> · el grito</span>
-      <span class="chip">🌿 <b>mota</b> · flotas</span>
-      <span class="chip">🌵 <b>peyote</b> · el viaje</span>
-      <span class="chip">❄️ <b>perico</b> · la prisa</span>
-    </div>
     <div class="hint">
-      <b>LA MISIÓN: recuperar los $50,000 del Canaca</b> — cien billetes de a
-      quinientos 💵. Los hay por el camino y <b>cada monstruo suelta $500 al morir</b>.
-      Ahí está el récord: lograrlo en los menos metros.<br>
-      Cada sustancia llena su barra (tócala para su ficha). Barra llena →
-      <b>icono dorado 👆: TÓCALO</b> (o la barra, o <b>F</b>) y entras en su
-      <b>modo sayayin</b>: inmune y matando de un toque.
-      ¿Las cuatro? <b>QUETZALCÓATL</b> 🐍✨<br>
-      Ojo con el <b>Zopilote</b>, el <b>Chupacabras</b> y <b>los judiciales</b>.
+      Recupera los <b>$50,000</b> del Canaca 💵: corre, salta y junta billetes
+      (los monstruos sueltan $500 al morir).<br>
+      Junta sustancias para llenar sus barras; con una <b>llena</b>, pulsa
+      <b>¡FUA!</b> para su superpoder.
     </div>
-    <div id="menu-quote" class="lore">“Sacas el carácter del estómago y dices: ¡lo voy a hacer!”<br>— El Fua (Julio César Segura), Tepic, Nayarit</div>
-    <div class="credit">🔊 los personajes hablan — 🖥️ Hecho con Claude Code</div>
+    <div class="chips">
+      <span class="chip">🍺 <b>peda</b></span>
+      <span class="chip">🌿 <b>mota</b></span>
+      <span class="chip">🌵 <b>peyote</b></span>
+      <span class="chip">❄️ <b>perico</b></span>
+    </div>
   </div>
 
   <!-- Fin -->
@@ -536,16 +547,6 @@ const QUOTES = {
     "Sin molestar a nadie… tranquilamente"
   ]
 };
-const MENU_QUOTES = [
-  "“Sacas el carácter del estómago y dices: ¡lo voy a hacer!”<br>— El Fua (Julio César Segura), Tepic, Nayarit",
-  "“¿Y qué? ¡No he chocado!”<br>— El Canaca, El Show de la Barandilla (2002)",
-  "“Soy hijo del papá: Miguel Ángel Gaytán Uribe.”<br>— El Canaca, presidente de la CANACA* (*jamás existió)",
-  "“Ya no puedo, ya no puedo… ¡¿Cómo no?! ¡Fua, fua, fua!”<br>— El Fua, proyectándose en el universo",
-  "“Yo poleo con la gente que es mala, no con la gente que es buena.”<br>— El Dios Eolo",
-  "“Aquí… tranquilamente.”<br>— un señor, tranquilamente",
-  "“Promotora Mexicana Gaitán, calle 6 6 30 6 71 3333.”<br>— El Canaca; y tenía razón: sí existe",
-  "“¿Y mis 50 mil pesos qué? Traía cien billetes de quinientos.”<br>— El Canaca"
-];
 function pick(arr){ return arr[(Math.random()*arr.length)|0]; }
 
 /* ---------------- Récords (la misión: los $50,000) ---------------- */
@@ -942,15 +943,6 @@ document.querySelectorAll(".bar-row").forEach(row => {
 document.getElementById("dc-close").addEventListener("click", closeCard);
 document.getElementById("drug-card").addEventListener("click", e => { if (e.target.id==="drug-card") closeCard(); });
 function closeCard(){ document.getElementById("drug-card").classList.add("hidden"); paused = false; }
-
-let mq = 0;
-setInterval(()=>{
-  if (state!=="menu") return;
-  mq = (mq+1) % MENU_QUOTES.length;
-  const el = document.getElementById("menu-quote");
-  el.style.opacity = 0;
-  setTimeout(()=>{ el.innerHTML = MENU_QUOTES[mq]; el.style.opacity = 0.8; }, 380);
-}, 4200);
 
 function updateHUD(){
   document.getElementById("fill-peda").style.width = peda + "%";
