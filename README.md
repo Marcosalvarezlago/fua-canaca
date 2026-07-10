@@ -9,8 +9,11 @@ sus frases transcritas literalmente de los videos reales.
 
 ## 🎮 La mecánica
 
-- **Objetivo: llegar lo más lejos posible.** Los metros son los metros — solo
-  avanzar cuenta (récord guardado en tu navegador).
+- **LA MISIÓN: recuperar los $50,000 del Canaca** — sus cien billetes de a
+  quinientos. Los hay por el camino y **cada monstruo suelta $500 al morir**.
+  Al juntarlos, ganas — y **el récord es lograrlo en los menos metros**
+  (guardado en tu navegador; mientras no ganes, tu récord es el máximo
+  dinero recuperado).
 - **Cuatro sustancias, cuatro barras** (toca una barra en el juego para ver su
   ficha completa — el juego se pausa):
   - 🍺 **Peda** (chelas, tequila): alimenta el grito ¡FUA!… pero la cámara se
@@ -27,15 +30,27 @@ sus frases transcritas literalmente de los videos reales.
   - 🍄 **MODO PEYOTE**: el mundo entero va a cámara lenta.
   - ⚡ **MODO PERICO**: velocidad turbo y saltos más largos.
   - 🐍✨ **¿Las cuatro llenas? MODO QUETZALCÓATL**: todo a la vez.
-- Sin barra llena, el grito **¡FUA!** gasta 10 de peda: te despeja y tumba enemigos.
-- Recupera los **$50,000** del Canaca en billetes de $500: si lo logras,
-  **San Canaca te bendice** (las cuatro barras se llenan de golpe 😇).
+- Sin barra llena, el grito **¡FUA!** gasta 10 de peda: te despeja y tumba
+  enemigos (que también sueltan sus $500).
+- A partir de los $40,000, **San Canaca te acompaña** (aureola 😇).
 - **Bestiario** (la dificultad crece con los metros): pisa a **El Crudo**;
   esquiva al **Zopilote** que ondula por el aire y al **Chupacabras** que brinca
   hacia ti; y a **los judiciales** ni los pises ni los toques —
   *«¡me amarraron como puerco!»*.
 - **Eventos aleatorios**: el viento del Dios Eolo, lluvias de chelas y
   operativos de los judiciales.
+
+## 🏆 Nombre de jugador y ranking
+
+Escribe tu **nombre** en el menú. Al terminar cada partida ves el **ranking de
+los mejores** (los que recuperaron los $50,000, ordenados por menos metros; si
+nadie ha ganado aún, por más billetes). Durante la partida solo ves tu récord.
+
+Por defecto el ranking es **local de tu dispositivo**. Para hacerlo **global**
+(que todos los jugadores compartan tabla), publica el juego en una URL real
+(GitHub Pages / Netlify) y pon en `LB_URL` (arriba del `<script>`) un almacén
+JSON con **CORS** (jsonbin.io, Firebase, Supabase…) que sirva GET/PUT de
+`{scores:[...]}`.
 
 ## ⌨️ Controles
 

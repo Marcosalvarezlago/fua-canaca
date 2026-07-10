@@ -64,12 +64,11 @@
     text-align: right; background: var(--panel);
     border: 2px solid rgba(255,246,229,0.25); border-radius: 12px; padding: 6px 10px;
   }
-  #meters { font-family: var(--disp); font-size: 1.15em; color: var(--cream); letter-spacing: 1px; }
-  #money, #record {
+  #money { font-family: var(--disp); font-size: 1.15em; color: #9fe8a0; letter-spacing: 1px; }
+  #meters, #record {
     font-family: var(--disp); font-size: 0.52em; letter-spacing: 1px;
     color: rgba(255,246,229,0.8);
   }
-  #money { color: #9fe8a0; }
   #btn-voice {
     pointer-events: auto; cursor: pointer; font-size: 1em;
     display: inline-block; margin-top: 4px;
@@ -183,6 +182,47 @@
     border-left: 3px solid var(--gold); padding-left: 14px; text-align: left;
     transition: opacity 0.4s;
   }
+  /* usuario */
+  #user-box { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  #user-label {
+    font-family: var(--disp); font-size: clamp(10px,2.6vw,13px);
+    letter-spacing: 2px; color: var(--cyan);
+  }
+  #user-input {
+    font-family: var(--disp); font-size: clamp(16px,4.2vw,22px); text-align: center;
+    color: var(--cream); background: rgba(0,0,0,0.4);
+    border: 2px solid rgba(255,246,229,0.4); border-radius: 12px;
+    padding: 8px 16px; width: min(78vw, 280px); outline: none;
+    letter-spacing: 1px;
+  }
+  #user-input:focus { border-color: var(--gold); box-shadow: 0 0 16px rgba(255,210,63,0.4); }
+  #user-input::placeholder { color: rgba(255,246,229,0.35); }
+
+  /* ranking */
+  #board {
+    width: min(90vw, 440px); background: var(--panel);
+    border: 2px solid rgba(255,210,63,0.4); border-radius: 14px;
+    padding: 12px 16px; text-align: left;
+  }
+  #board-title {
+    font-family: var(--disp); font-size: clamp(12px,3vw,15px); letter-spacing: 1.5px;
+    color: var(--gold); text-align: center; margin-bottom: 8px;
+  }
+  #board-list { list-style: none; counter-reset: rank; display: flex; flex-direction: column; gap: 3px; }
+  #board-list li {
+    counter-increment: rank; display: flex; align-items: baseline; gap: 8px;
+    font-size: clamp(12px,3.2vw,15px); padding: 3px 6px; border-radius: 6px;
+  }
+  #board-list li::before {
+    content: counter(rank); font-family: var(--disp); color: var(--gold);
+    width: 1.4em; text-align: right; font-size: 0.85em;
+  }
+  #board-list li.me { background: rgba(255,210,63,0.16); }
+  #board-list li.me .bl-name { color: var(--gold); }
+  #board-list li:nth-child(1)::before { color: #ffdf6b; }
+  .bl-name { flex: 1; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bl-score { font-family: var(--disp); font-size: 0.82em; color: var(--cyan); letter-spacing: 0.5px; }
+  #board-note { font-size: clamp(10px,2.6vw,12px); opacity: 0.6; text-align: center; margin-top: 8px; font-style: italic; }
   .emojis { font-size: clamp(26px, 6.5vw, 46px); }
   .stat-big {
     font-family: var(--disp); font-size: clamp(28px, 7vw, 48px);
@@ -203,9 +243,9 @@
       <div class="bar-row" data-drug="coca"><span class="ico">❄️</span><div class="mini-bar"><div id="fill-coca" class="mini-fill"></div></div><span class="tag">perico</span></div>
     </div>
     <div id="hud-right">
-      <div id="meters">📍 0 m</div>
-      <div id="money">💵 $0 / $50,000</div>
-      <div id="record">🏆 récord 0 m</div>
+      <div id="money">💵 $0</div>
+      <div id="meters">de $50,000 · 📍 0 m</div>
+      <div id="record">🏆 récord $0</div>
       <div id="btn-voice">🔊</div>
     </div>
   </div>
@@ -234,6 +274,10 @@
     <div class="halo">😇</div>
     <div class="title">¡FUA!</div>
     <div class="subtitle">La Leyenda del Canaca<br><small>con las voces inmortales de la peda mexicana</small></div>
+    <div id="user-box">
+      <label id="user-label" for="user-input">TU NOMBRE DE JUGADOR</label>
+      <input id="user-input" maxlength="14" autocomplete="off" spellcheck="false" placeholder="El Compa…">
+    </div>
     <button id="start" class="play-btn">JUGAR</button>
     <div class="chips">
       <span class="chip">🍺 <b>peda</b> · el grito</span>
@@ -242,12 +286,14 @@
       <span class="chip">❄️ <b>perico</b> · la prisa</span>
     </div>
     <div class="hint">
-      Corre <b>lo más lejos posible</b>. Cada sustancia llena su barra
-      (tócala para ver su ficha). Barra llena → <b>aparece su icono dorado 👆:
-      TÓCALO</b> (o la barra, o <b>F</b>) y entras en su <b>modo sayayin</b>:
-      inmune y matando de un toque. ¿Las cuatro? <b>QUETZALCÓATL</b> 🐍✨<br>
-      Recupera los <b>$50,000</b> del Canaca 💵 y ojo con el <b>Zopilote</b>,
-      el <b>Chupacabras</b> y <b>los judiciales</b>.
+      <b>LA MISIÓN: recuperar los $50,000 del Canaca</b> — cien billetes de a
+      quinientos 💵. Los hay por el camino y <b>cada monstruo suelta $500 al morir</b>.
+      Ahí está el récord: lograrlo en los menos metros.<br>
+      Cada sustancia llena su barra (tócala para su ficha). Barra llena →
+      <b>icono dorado 👆: TÓCALO</b> (o la barra, o <b>F</b>) y entras en su
+      <b>modo sayayin</b>: inmune y matando de un toque.
+      ¿Las cuatro? <b>QUETZALCÓATL</b> 🐍✨<br>
+      Ojo con el <b>Zopilote</b>, el <b>Chupacabras</b> y <b>los judiciales</b>.
     </div>
     <div id="menu-quote" class="lore">“Sacas el carácter del estómago y dices: ¡lo voy a hacer!”<br>— El Fua (Julio César Segura), Tepic, Nayarit</div>
     <div class="credit">🔊 los personajes hablan — 🖥️ Hecho con Claude Code</div>
@@ -260,6 +306,11 @@
     <div id="end-dist" class="stat-big"></div>
     <div id="end-msg" class="subtitle" style="font-size:clamp(13px,3.5vw,19px)"></div>
     <div id="end-record" class="hint"></div>
+    <div id="board">
+      <div id="board-title">🏆 LOS QUE RECUPERARON EL DINERO</div>
+      <ol id="board-list"></ol>
+      <div id="board-note"></div>
+    </div>
     <button id="restart" class="play-btn">OTRA VEZ</button>
     <div class="credit">San Canaca, cuídame en la peda 😇🍺 · Comparte por WhatsApp 📲</div>
   </div>
@@ -383,7 +434,7 @@ function initVoice(){
 }
 try { speechSynthesis.onvoiceschanged = initVoice; initVoice(); } catch(e){}
 const VOICES = {
-  fua:{pitch:0.75, rate:0.95}, kanaka:{pitch:0.92, rate:1.02},
+  fua:{pitch:0.75, rate:0.95}, canaca:{pitch:0.92, rate:1.02},
   eolo:{pitch:0.65, rate:0.95}, tranquilo:{pitch:0.8, rate:0.8},
   player:{pitch:0.8, rate:0.98}
 };
@@ -438,20 +489,17 @@ const FULL_LIST = [["peda","🍺"],["fumada","🌿"],["viaje","🌵"],["coca","�
 
 /* ---------------- Lore ---------------- */
 const QUOTES = {
-  kanaka: [
-    "Guillermo López Langarica, para servirle a usted",
+  canaca: [
     "¿Y qué? ¡No he chocado!",
     "¡Apúntele bien!",
     "Soy hijo del papá",
     "Mi papá: Miguel Ángel Gaytán Uribe",
     "¡Presidente de la CANACA!",
-    "Y mis 50 mil pesos ¿qué?",
-    "¡Cien billetes de a quinientos!",
+    "¿Y mis 50 mil pesos qué?",
+    "Traía cien billetes de quinientos",
     "¡Me amarraron como puerco!",
-    "Promotora Mexicana Gaitán",
-    "Calle 6, 6 30",
-    "Teléfono: 6, 71, 3, 3, 3, 3",
-    "¡Puro Atlas!"
+    "Soy comerciante de Promotora Mexicana Gaitán",
+    "Calle 6, 6 30, 6 71, 3 3 3 3"
   ],
   fua: [
     "¡FUAAA!",
@@ -460,22 +508,18 @@ const QUOTES = {
     "Y dices: ¡lo voy a hacer!",
     "«Ya no puedo, ya no puedo»… ¡¿Cómo no?!",
     "¡Fua, fua, fua!",
-    "Es una fuerza que se proyecta en el universo",
-    "El alcohol no te hace fuerte: el FUA sí",
-    "Yo he curado gente con el FUA",
-    "Léeme la mano, compa"
+    "Es una fuerza que se proyecta en el universo"
   ],
   eolo:   [
-    "¡Yo soy el Dios Eolo!",
-    "¡Yo poleo con la gente mala!",
-    "¡No se pelea con los buenos!",
-    "¡Contrólate, viento!"
+    "Yo poleo con la gente que es mala",
+    "no con la gente que es buena",
+    "Y ni la cámara me puede apagar",
+    "Usté es buena persona"
   ],
   tranquilo: [
     "Aquí… tranquilamente",
     "Tranquilamente…",
-    "Sin molestar a nadie… tranquilamente",
-    "Todo tranquilo… todo tranquilamente"
+    "Sin molestar a nadie… tranquilamente"
   ]
 };
 const MENU_QUOTES = [
@@ -483,18 +527,104 @@ const MENU_QUOTES = [
   "“¿Y qué? ¡No he chocado!”<br>— El Canaca, El Show de la Barandilla (2002)",
   "“Soy hijo del papá: Miguel Ángel Gaytán Uribe.”<br>— El Canaca, presidente de la CANACA* (*jamás existió)",
   "“Ya no puedo, ya no puedo… ¡¿Cómo no?! ¡Fua, fua, fua!”<br>— El Fua, proyectándose en el universo",
-  "“¡Yo poleo con la gente mala! ¡No se pelea con los buenos!”<br>— El Dios Eolo, controlando el viento",
+  "“Yo poleo con la gente que es mala, no con la gente que es buena.”<br>— El Dios Eolo",
   "“Aquí… tranquilamente.”<br>— un señor, tranquilamente",
-  "“PROMEGA: Calle 6, 6 30… teléfono: 6, 71, 3, 3, 3, 3”<br>— apúntele bien, que no se le vaya un dígito"
+  "“Promotora Mexicana Gaitán, calle 6 6 30 6 71 3333.”<br>— El Canaca; y tenía razón: sí existe",
+  "“¿Y mis 50 mil pesos qué? Traía cien billetes de quinientos.”<br>— El Canaca"
 ];
 function pick(arr){ return arr[(Math.random()*arr.length)|0]; }
 
-/* ---------------- Récord ---------------- */
+/* ---------------- Récords (la misión: los $50,000) ---------------- */
 const store = {
-  get(){ try { return +localStorage.getItem("fua_record") || 0; } catch(e){ return 0; } },
-  set(v){ try { localStorage.setItem("fua_record", v); } catch(e){} }
+  get(k){ try { return +localStorage.getItem(k) || 0; } catch(e){ return 0; } },
+  set(k,v){ try { localStorage.setItem(k, v); } catch(e){} }
 };
-let record = store.get();
+let recMoney = store.get("fua_rec_money");   // máximo dinero recuperado
+let recWinM  = store.get("fua_rec_win_m");   // victoria en menos metros (0 = nunca)
+
+/* ---------------- Ranking (local por defecto; global con un backend CORS) ----
+   Para activar el ranking GLOBAL entre todos los jugadores, pon aquí la URL de
+   un almacén JSON con CORS (p. ej. jsonbin.io, Firebase, Supabase o backend
+   propio) que responda GET (leer) y PUT (guardar) el objeto {scores:[...]}.
+   Vacío = ranking local de este dispositivo. -------------------------------- */
+const LB_URL = "";
+let username = "";
+try { username = localStorage.getItem("fua_user") || ""; } catch(e){}
+function commitUser(){
+  const el = document.getElementById("user-input");
+  const v = (el && el.value || "").trim().replace(/\s+/g," ").slice(0,14);
+  username = v || "Anónimo";
+  try { localStorage.setItem("fua_user", username); } catch(e){}
+}
+// entrada: {name, won, m, money}. Mejor: ganar manda; entre victorias, menos metros; si no, más dinero.
+function betterEntry(a, b){
+  if (!b) return a; if (!a) return b;
+  if (a.won !== b.won) return a.won ? a : b;
+  if (a.won) return a.m <= b.m ? a : b;
+  return a.money >= b.money ? a : b;
+}
+function sortBoard(list){
+  return list.slice().sort((a,b)=>{
+    if (a.won !== b.won) return a.won ? -1 : 1;
+    if (a.won && b.won) return a.m - b.m;
+    return b.money - a.money;
+  });
+}
+function localBoard(set){
+  try {
+    if (set !== undefined){ localStorage.setItem("fua_board", JSON.stringify(set)); return set; }
+    return JSON.parse(localStorage.getItem("fua_board") || "[]");
+  } catch(e){ return []; }
+}
+async function lbGet(){
+  if (!LB_URL) return {scores: localBoard(), online:false};
+  try {
+    const r = await fetch(LB_URL, {cache:"no-store"});
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    return {scores: Array.isArray(d.scores) ? d.scores : [], online:true};
+  } catch(e){ return {scores: localBoard(), online:false}; }
+}
+async function lbSubmit(entry){
+  const {scores, online} = await lbGet();
+  const byName = {};
+  for (const s of scores) if (s && s.name) byName[s.name] = betterEntry(s, byName[s.name]);
+  byName[entry.name] = betterEntry(entry, byName[entry.name]);
+  const merged = sortBoard(Object.values(byName)).slice(0, 25);
+  localBoard(merged);
+  if (online){
+    try { await fetch(LB_URL, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({scores:merged})}); } catch(e){}
+  }
+  return {scores: merged, online};
+}
+async function showLeaderboard(entry){
+  const list = document.getElementById("board-list");
+  const note = document.getElementById("board-note");
+  const title = document.getElementById("board-title");
+  list.innerHTML = "<li style='justify-content:center;opacity:.6'>cargando ranking…</li>";
+  const {scores, online} = await lbSubmit(entry);
+  const wins = scores.filter(s=>s.won);
+  const useWins = wins.length > 0;
+  const top = (useWins ? wins : scores).slice(0, 10);
+  title.textContent = useWins ? "🏆 LOS QUE RECUPERARON EL DINERO" : "🏆 LOS QUE MÁS BILLETES JUNTARON";
+  list.innerHTML = "";
+  if (!top.length) {
+    list.innerHTML = "<li style='justify-content:center;opacity:.6'>sé el primero, compa…</li>";
+  } else {
+    for (const s of top){
+      const li = document.createElement("li");
+      if (s.name === entry.name) li.className = "me";
+      const sc = s.won ? ("$50,000 · " + s.m + " m") : ("$" + (s.money||0).toLocaleString("es-MX"));
+      const nm = document.createElement("span"); nm.className = "bl-name"; nm.textContent = s.name;
+      const scE = document.createElement("span"); scE.className = "bl-score"; scE.textContent = sc;
+      li.appendChild(nm); li.appendChild(scE);
+      list.appendChild(li);
+    }
+  }
+  note.textContent = online
+    ? "ranking global · en vivo 🌎"
+    : "ranking de este dispositivo · el global se activa al publicarlo en la web";
+}
 
 /* ---------------- Estado ---------------- */
 let platforms = [], pickups = [], enemies = [], npcs = [];
@@ -503,7 +633,7 @@ const player = { x:60, y:GROUND_Y-46, w:34, h:46, vx:0, vy:0, onGround:false, fa
 
 let state = "menu", paused = false;
 let peda = 0, fumada = 0, viaje = 0, coca = 0;
-let money = 0, maxMeters = 0, blessed = false;
+let money = 0;
 const modes = { fua:0, humo:0, peyote:0, perico:0, quetzal:0 };
 let fuaShout = 0;
 let camX = 0, shake = 0, hue = 0, t = 0;
@@ -531,13 +661,26 @@ function bark(x,y,text,color){
   barks.push({x, y, text, color:color||"#fff", life:120, vy:-0.35});
   if (barks.length > 6) barks.shift();
 }
-const NPC_COLOR = {fua:"#ffd23f",kanaka:"#25e6c8",eolo:"#9fd0ff",tranquilo:"#d8c8a8"};
+const NPC_COLOR = {fua:"#ffd23f",canaca:"#25e6c8",eolo:"#9fd0ff",tranquilo:"#d8c8a8"};
 function say(kind, x, y, text){ bark(x, y, text, NPC_COLOR[kind]||"#fff"); speak(text, kind); }
 function sayPlayer(text, who){ bark(player.x+player.w/2, player.y-30, text, "#ffd23f"); speak(text, who||"player"); }
 
 /* ---------------- Hitboxes ---------------- */
 function playerHit(){ return {x:player.x+5, y:player.y+4, w:player.w-10, h:player.h-4}; }
 function enemyHit(e){ return {x:e.x+6, y:e.y+5, w:e.w-12, h:e.h-8}; }
+
+/* ---------------- La misión: los $50,000 ---------------- */
+function gainMoney(v){
+  money += v; sfxMoney();
+  if (money >= MONEY_GOAL) { money = MONEY_GOAL; winGame(); }
+}
+/* los monstruos traían tu dinero: al morir sueltan $500 */
+function killEnemy(e, color){
+  e.dead = true;
+  spawnParticles(e.x+e.w/2, e.y, color || "#9fe8a0", 14, 7);
+  bark(e.x+e.w/2, e.y-18, "+$500", "#9fe8a0");
+  gainMoney(500);
+}
 
 /* ---------------- Generación ---------------- */
 function addGround(x, w){
@@ -550,11 +693,11 @@ function addGround(x, w){
 }
 function dropPickup(x,y){
   const r=Math.random();
-  const type = r<0.24?"beer": r<0.36?"tequila": r<0.52?"churro": r<0.66?"peyote": r<0.78?"coca":"billete";
+  const type = r<0.20?"beer": r<0.30?"tequila": r<0.44?"churro": r<0.56?"peyote": r<0.66?"coca":"billete";
   pickups.push({x, y, type, bob:Math.random()*6.28});
 }
 
-const NPC_KINDS = ["fua","kanaka","eolo","tranquilo"];
+const NPC_KINDS = ["fua","canaca","eolo","tranquilo"];
 function spawnEnemy(x, x0, x1, d){
   const m = metersNow();
   const r = Math.random();
@@ -629,7 +772,7 @@ function fireEvent(){
     windDir = Math.random()<0.5?-1:1; windTimer = 260;
     sayPlayer("¡Contrólate, viento!", "eolo"); sfxWind();
   } else if (ev==="lluvia") {
-    sayPlayer("¡Lluvia de chelas!", "kanaka");
+    sayPlayer("¡Lluvia de chelas!", "canaca");
     for (let i=0;i<7;i++){
       const r=Math.random();
       pickups.push({x:camX+VW*0.5+i*70+Math.random()*40, y:-30-Math.random()*120,
@@ -638,7 +781,7 @@ function fireEvent(){
     }
     sfxMoney();
   } else {
-    sayPlayer("¡Los judiciales!", "kanaka"); sfxSiren();
+    sayPlayer("¡Los judiciales!", "canaca"); sfxSiren();
     for (let i=0;i<2;i++){
       const x = camX + VW + 80 + i*140;
       spawnEnemy(x, x-260, x+260, 1);
@@ -652,18 +795,19 @@ function fireEvent(){
 /* ---------------- Inicio / fin ---------------- */
 function startGame() {
   ensureAudio();
+  commitUser();
   platforms=[]; pickups=[]; enemies=[]; npcs=[];
   particles.length=0; barks.length=0;
   player.x=60; player.y=GROUND_Y-46; player.vx=0; player.vy=0;
   player.onGround=false; player.face=1; player.jumps=0;
-  peda=0; fumada=0; viaje=0; coca=0; money=0; maxMeters=0; blessed=false;
+  peda=0; fumada=0; viaje=0; coca=0; money=0;
   modes.fua=0; modes.humo=0; modes.peyote=0; modes.perico=0; modes.quetzal=0;
   fuaShout=0; camX=0; shake=0; genX=0;
   eventTimer=1400; windDir=0; windTimer=0; paused=false;
   readyFlags={peda:false,fumada:false,viaje:false,coca:false};
   addGround(0, 900);
   npcs.push({x:320, kind:"fua", bob:0, cd:30});
-  npcs.push({x:560, kind:"kanaka", bob:1, cd:150});
+  npcs.push({x:560, kind:"canaca", bob:1, cd:150});
   genX = 900 + 80;
   generate();
   state = "play";
@@ -673,32 +817,60 @@ function startGame() {
   updateHUD();
 }
 
+/* Victoria: recuperaste los 50 mil — ahí está el récord (en menos metros) */
+function winGame() {
+  if (state !== "play") return;
+  state = "win";
+  const m = metersNow();
+  const isRecord = recWinM === 0 || m < recWinM;
+  if (isRecord) { recWinM = m; store.set("fua_rec_win_m", m); }
+  if (money > recMoney) { recMoney = money; store.set("fua_rec_money", money); }
+  document.getElementById("hud").classList.add("hidden");
+  document.getElementById("end-emoji").textContent = "💵😇🎉";
+  document.getElementById("end-title").textContent = "¡RECUPERASTE TUS 50 MIL PESOS!";
+  document.getElementById("end-dist").textContent = "$50,000";
+  document.getElementById("end-msg").innerHTML =
+    "«¡Cien billetes de a quinientos!» — y esta vez nadie te los quita.<br>" +
+    "📍 Lo lograste en <b>" + m + " m</b>. El Canaca descansa… tranquilamente.";
+  document.getElementById("end-record").innerHTML = isRecord
+    ? "<span class='newrecord'>🏆 ¡NUEVO RÉCORD! $50,000 en solo " + m + " m</span>"
+    : "🏆 Tu mejor marca: <b>$50,000 en " + recWinM + " m</b>";
+  document.getElementById("end").classList.remove("hidden");
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.18,"square",0.14),i*130));
+  speak("Traía cien billetes de quinientos", "canaca");
+  showLeaderboard({name:username, won:true, m:m, money:MONEY_GOAL});
+}
+
 function endGame(cause) {
+  if (state !== "play") return;
   state = "lose";
-  const m = maxMeters;
-  const isRecord = m > record;
-  if (isRecord) { record = m; store.set(record); }
+  const isRecord = money > recMoney;
+  if (isRecord) { recMoney = money; store.set("fua_rec_money", money); }
   document.getElementById("hud").classList.add("hidden");
   const E = {
-    julia: {e:"🚔🐖", t:"¡ME AMARRARON COMO PUERCO!", q:"«¿Y qué? ¡No he chocado!» — y aún así te subieron a la barandilla.", v:"¡Me amarraron como puerco!", w:"kanaka"},
-    crudo: {e:"🥴💀", t:"¡TE DIO LA CRUDA!", q:"El Crudo te alcanzó. «¡Apúntele bien!» para la próxima.", v:"¡Apúntele bien!", w:"kanaka"},
+    julia: {e:"🚔🐖", t:"¡ME AMARRARON COMO PUERCO!", q:"«¿Y qué? ¡No he chocado!» — y aún así te subieron a la barandilla.", v:"¡Me amarraron como puerco!", w:"canaca"},
+    crudo: {e:"🥴💀", t:"¡TE DIO LA CRUDA!", q:"El Crudo te alcanzó. «¡Apúntele bien!» para la próxima.", v:"¡Apúntele bien!", w:"canaca"},
     zopi:  {e:"🦅💀", t:"¡TE CARGÓ EL ZOPILOTE!", q:"El zopilote te vio muy acabado y se te dejó ir.", v:"¡El zopilote, compa!", w:"fua"},
     chupa: {e:"👹🐐", t:"¡TE CHUPÓ EL CHUPACABRAS!", q:"Ni las chivas estaban a salvo. Tú tampoco.", v:"¡El chupacabras!", w:"eolo"},
     bache: {e:"🕳️😵", t:"¡TE TRAGÓ EL BACHE!", q:"Ni la Fuerza Universal Aplicada salva de los baches de la patria.", v:"Ya no puedo, ya no puedo", w:"fua"}
   }[cause] || {e:"🥴", t:"FIN DE LA PEDA", q:"", v:"", w:"fua"};
   document.getElementById("end-emoji").textContent = E.e;
   document.getElementById("end-title").textContent = E.t;
-  document.getElementById("end-dist").textContent = "📍 " + m + " m";
+  document.getElementById("end-dist").textContent = "💵 $" + money.toLocaleString("es-MX");
   document.getElementById("end-msg").innerHTML =
-    E.q + "<br>💵 Recuperaste <b>$" + money.toLocaleString("es-MX") + "</b> de tus $50,000." +
-    (blessed ? "<br>😇 <b>San Canaca te bendijo en esta corrida.</b>" : "");
+    E.q + "<br>Te faltaban <b>$" + (MONEY_GOAL-money).toLocaleString("es-MX") +
+    "</b> para los $50,000 · 📍 " + metersNow() + " m recorridos.";
   document.getElementById("end-record").innerHTML = isRecord
-    ? "<span class='newrecord'>🏆 ¡NUEVO RÉCORD! San Canaca está orgulloso.</span>"
-    : "🏆 Récord: <b>" + record + " m</b> — «sácalo del estómago» y vuelve a intentarlo.";
+    ? "<span class='newrecord'>🏆 ¡RÉCORD DE BILLETES! $" + money.toLocaleString("es-MX") + " recuperados</span>"
+    : (recWinM > 0
+        ? "🏆 Tu mejor marca: <b>$50,000 en " + recWinM + " m</b>"
+        : "🏆 Récord de billetes: <b>$" + recMoney.toLocaleString("es-MX") + "</b> — «sácalo del estómago» y vuelve.");
   document.getElementById("end").classList.remove("hidden");
   sfxHurt();
   if (E.v) speak(E.v, E.w);
+  showLeaderboard({name:username, won:false, m:metersNow(), money:money});
 }
+(function(){ const el=document.getElementById("user-input"); if (el && username) el.value = username; })();
 document.getElementById("start").addEventListener("click", startGame);
 document.getElementById("restart").addEventListener("click", startGame);
 
@@ -738,9 +910,11 @@ function updateHUD(){
   document.getElementById("fill-fumada").style.width = fumada + "%";
   document.getElementById("fill-viaje").style.width = viaje + "%";
   document.getElementById("fill-coca").style.width = coca + "%";
-  document.getElementById("meters").textContent = "📍 " + metersNow() + " m";
-  document.getElementById("money").textContent = "💵 $" + money.toLocaleString("es-MX") + " / $50,000";
-  document.getElementById("record").textContent = "🏆 récord " + record + " m";
+  document.getElementById("money").textContent = "💵 $" + money.toLocaleString("es-MX");
+  document.getElementById("meters").textContent = "de $50,000 · 📍 " + metersNow() + " m";
+  document.getElementById("record").textContent = recWinM > 0
+    ? "🏆 récord: $50,000 en " + recWinM + " m"
+    : "🏆 récord $" + recMoney.toLocaleString("es-MX");
   // barras llenas: resaltar fila + botón FUA con el símbolo de la sustancia
   const vals = {peda, fumada, viaje, coca};
   let readyIcon = null, fullCount = 0;
@@ -864,18 +1038,11 @@ function update() {
       d.got=true;
       if (d.type==="beer")    { peda   = Math.min(BAR_MAX, peda+9);    sfxCoin(); }
       if (d.type==="tequila") { peda   = Math.min(BAR_MAX, peda+16);   sfxCoin();
-                                if (Math.random()<0.35) say("kanaka", player.x, player.y-26, pick(QUOTES.kanaka)); }
+                                if (Math.random()<0.35) say("canaca", player.x, player.y-26, pick(QUOTES.canaca)); }
       if (d.type==="churro")  { fumada = Math.min(BAR_MAX, fumada+14); sfxCoin(); }
       if (d.type==="peyote")  { viaje  = Math.min(BAR_MAX, viaje+14);  sfxCoin(); }
       if (d.type==="coca")    { coca   = Math.min(BAR_MAX, coca+12);   sfxCoin(); }
-      if (d.type==="billete") {
-        money += 500; sfxMoney();
-        if (!blessed && money >= MONEY_GOAL) {
-          blessed = true;
-          peda=BAR_MAX; fumada=BAR_MAX; viaje=BAR_MAX; coca=BAR_MAX;
-          sayPlayer("¡San Canaca te bendice!", "kanaka");
-        }
-      }
+      if (d.type==="billete") gainMoney(500);
       spawnParticles(d.x, d.y,
         {billete:"#9fff8a",churro:"#2ecc71",peyote:"#c400ff",coca:"#cfe8ff"}[d.type]||"#ffcf40", 12, 6);
       updateHUD();
@@ -928,10 +1095,12 @@ function update() {
     if (rectsOverlap(pHit, eb)) {
       const stomping = player.vy > 1 && (pHit.y + pHit.h - player.vy) <= eb.y + 12;
       if (immortal()) {
-        e.dead=true; spawnParticles(e.x+e.w/2,e.y,`hsl(${hue},100%,60%)`,14,7);
+        killEnemy(e, `hsl(${hue},100%,60%)`);
+        if (state!=="play") return;
       } else if (stomping && e.type!=="julia") {
-        e.dead=true; player.vy = JUMP_V*0.6;
-        sfxCoin(); spawnParticles(e.x+e.w/2, e.y, "#7CFC00", 14, 6);
+        player.vy = JUMP_V*0.6;
+        killEnemy(e, "#7CFC00");
+        if (state!=="play") return;
       } else if (stomping && e.type==="julia") {
         player.vy = JUMP_V*0.7;
         e.grace = 25;
@@ -947,8 +1116,8 @@ function update() {
     for (const e of enemies) {
       if (e.dead) continue;
       if (Math.abs((e.x+e.w/2)-cx) < 110 && Math.abs(e.y-player.y) < 90) {
-        e.dead=true;
-        spawnParticles(e.x+e.w/2,e.y,`hsl(${(hue+120)%360},100%,60%)`,14,7);
+        killEnemy(e, `hsl(${(hue+120)%360},100%,60%)`);
+        if (state!=="play") return;
       }
     }
   }
@@ -956,8 +1125,6 @@ function update() {
   eventTimer--;
   if (eventTimer<=0 && metersNow()>60) fireEvent();
 
-  const m = metersNow();
-  if (m > maxMeters) maxMeters = m;
   if (t % 12 === 0) updateHUD();
 
   generate();
@@ -986,7 +1153,7 @@ function activateModeFor(k) {
     activateFX(); sayPlayer("El viaje del peyote", "fua");
   } else if (k==="coca" && fc) {
     modes.perico = 480; coca = 0;
-    activateFX(); sayPlayer("¡Ándale, ándale!", "kanaka");
+    activateFX(); sayPlayer("¡Ándale, ándale!", "canaca");
   } else return false;
   updateHUD();
   return true;
@@ -1423,7 +1590,7 @@ function drawNPCs() {
     shadow(n.x, GROUND_Y+3+waveY(n.x), n.kind==="tranquilo"?34:19);
     ctx.save(); ctx.translate(n.x, GROUND_Y - 2 + bounce);
     ctx.scale(1.35, 1.35);
-    ({fua:drawFuaNPC, kanaka:drawKanakaNPC,
+    ({fua:drawFuaNPC, canaca:drawCanacaNPC,
       eolo:drawEoloNPC, tranquilo:drawTranquiloNPC})[n.kind]();
     ctx.restore();
   }
@@ -1498,7 +1665,7 @@ function drawFuaNPC(){
     ctx.lineTo(19+Math.cos(a)*12,-60-pump+Math.sin(a)*12); ctx.stroke(); }
   labelNPC("El Fua");
 }
-function drawKanakaNPC(){
+function drawCanacaNPC(){
   // El Canaca: traje arrugado, corbata floja, bigotazo, dedo de apúntele, soga
   const sg = ctx.createLinearGradient(-13,0,13,0);
   sg.addColorStop(0,"#2e2e4e"); sg.addColorStop(0.5,"#23233a"); sg.addColorStop(1,"#161628");
@@ -1681,10 +1848,10 @@ function drawPlayerBody() {
   ctx.beginPath(); ctx.ellipse(0,-24,20,6,0,0,Math.PI*2); ctx.stroke();
   ctx.fillStyle= m0? `hsl(${H(0)},90%,60%)`:"#f1c40f"; ctx.fillRect(-9,-26,18,3);
   ctx.fillStyle="rgba(255,255,255,0.25)"; ctx.fillRect(-9,-26,18,1);
-  if (blessed) {
-    ctx.strokeStyle="#ffd23f"; ctx.lineWidth=3; ctx.globalAlpha=0.85;
+  if (money >= MONEY_GOAL*0.8) {          // ya casi: San Canaca te acompaña
+    ctx.strokeStyle="#ffd23f"; ctx.lineWidth=3;
+    ctx.globalAlpha=0.4 + 0.5*(money/MONEY_GOAL-0.8)/0.2;
     ctx.beginPath(); ctx.ellipse(0,-44,14,4,0,0,Math.PI*2); ctx.stroke();
-    ctx.globalAlpha = modes.humo>0 ? 0.55 : 1;
   }
   ctx.globalAlpha = 1;
 }
