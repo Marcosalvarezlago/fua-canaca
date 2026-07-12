@@ -231,6 +231,10 @@
   .bl-name { flex: 1; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bl-score { font-family: var(--disp); font-size: 0.82em; color: var(--cyan); letter-spacing: 0.5px; }
   #board-note { font-size: clamp(10px,2.6vw,12px); opacity: 0.6; text-align: center; margin-top: 8px; font-style: italic; }
+  #rank-config, #rank-config-menu { display:block; margin:8px auto 0; padding:5px 10px; border:1px solid rgba(255,210,63,.5); border-radius:8px; background:transparent; color:var(--gold); cursor:pointer; font:inherit; font-size:11px; }
+  #rank-settings { width:min(86vw,420px); padding:12px; border:1px solid rgba(255,210,63,.5); border-radius:10px; background:rgba(0,0,0,.75); }
+  #rank-settings input { display:block; box-sizing:border-box; width:100%; margin:6px 0; padding:8px; border-radius:7px; border:1px solid rgba(255,255,255,.25); background:#171717; color:#fff; }
+  #rank-settings-actions { display:flex; justify-content:center; gap:8px; }
   .emojis { font-size: clamp(26px, 6.5vw, 46px); }
   .stat-big {
     font-family: var(--disp); font-size: clamp(28px, 7vw, 48px);
@@ -307,6 +311,15 @@
     <div class="title">¡FUA!</div>
     <div class="subtitle">La Leyenda del Canaca</div>
     <button id="start" class="play-btn">JUGAR</button>
+    <button id="rank-config-menu" type="button">CONFIGURAR RANKING GLOBAL</button>
+    <div id="rank-settings" class="hidden">
+      <input id="rank-bin-id" autocomplete="off" placeholder="BIN ID">
+      <input id="rank-access-key" type="password" autocomplete="off" placeholder="Access Key">
+      <div id="rank-settings-actions">
+        <button id="rank-save" type="button">GUARDAR</button>
+        <button id="rank-cancel" type="button">CANCELAR</button>
+      </div>
+    </div>
     <div class="hint">
       Recupera los <b>$50,000</b> del Canaca 💵: corre, salta y junta billetes
       (los monstruos sueltan $500 al morir).<br>
@@ -330,7 +343,7 @@
     <div id="reg">
       <div id="reg-label">¿ENTRAS AL RANKING?</div>
       <div id="reg-row">
-        <input id="reg-input" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Tu nombre…">
+        <input id="reg-input" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Tu nombre…">
         <button id="reg-btn">GUARDAR</button>
       </div>
       <div id="reg-done"></div>
@@ -339,6 +352,7 @@
       <div id="board-title">🏆 LOS QUE RECUPERARON EL DINERO</div>
       <ol id="board-list"></ol>
       <div id="board-note"></div>
+      <button id="rank-config" type="button">CONFIGURAR RANKING GLOBAL</button>
     </div>
     <button id="restart" class="play-btn">OTRA VEZ</button>
   </div>
@@ -381,13 +395,21 @@ const keyMap = {
   ArrowUp:"jump", KeyW:"jump", Space:"jump",
   KeyF:"fua", ShiftLeft:"fua", ShiftRight:"fua"
 };
+function isTextEntry(target) {
+  return target instanceof Element &&
+    (target.matches("input, textarea, select") || target.isContentEditable);
+}
 window.addEventListener("keydown", e => {
+  if (isTextEntry(e.target)) return;
   const a = keyMap[e.code]; if (!a) return; e.preventDefault();
   if (a === "jump" && !keys.jump) jumpQueued = true;
   if (a === "fua" && !keys.fua) fuaQueued = true;
   keys[a] = true; ensureAudio();
 });
-window.addEventListener("keyup", e => { const a = keyMap[e.code]; if (!a) return; keys[a] = false; });
+window.addEventListener("keyup", e => {
+  if (isTextEntry(e.target)) return;
+  const a = keyMap[e.code]; if (!a) return; keys[a] = false;
+});
 
 function bindBtn(id, action) {
   const el = document.getElementById(id);
@@ -568,12 +590,33 @@ let recWinM  = store.get("fua_rec_win_m");   // victoria en menos metros (0 = nu
      4) Pega ambos aquí abajo. Con esto + el juego en una URL web, el ranking
         se vuelve global solo.
    Vacíos = ranking local de este dispositivo. ------------------------------- */
-const LB = { binId: "6a509d3df5f4af5e297b6727", key: "$2a$10$0nBO1itg9g582ww1r7j3Ye7V1E.690fR/a.UovPmRgAiV9XrUEOdK" };
+// La configuración global vive solo en el navegador del propietario. Nunca se
+// publica una clave dentro de este HTML.
+const LB = (() => {
+  try { return JSON.parse(localStorage.getItem("fua_lb_config") || "{}") || {}; }
+  catch(e){ return {}; }
+})();
 const LB_ON = () => !!(LB.binId && LB.key);
+function configureGlobalRanking(){
+  document.getElementById("rank-bin-id").value = LB.binId || "";
+  document.getElementById("rank-access-key").value = "";
+  document.getElementById("rank-settings").classList.remove("hidden");
+}
+function saveGlobalRanking(){
+  const binId = document.getElementById("rank-bin-id").value.trim();
+  const key = document.getElementById("rank-access-key").value.trim();
+  if (!binId || !key) {
+    localStorage.removeItem("fua_lb_config");
+    document.getElementById("rank-settings").classList.add("hidden");
+  } else {
+    localStorage.setItem("fua_lb_config", JSON.stringify({binId, key}));
+    location.reload();
+  }
+}
 let username = "";
 try { username = localStorage.getItem("fua_user") || ""; } catch(e){}
 let pendingEntry = null;   // la marca de la última partida, aún SIN inscribir
-function sanitizeName(s){ return (s||"").trim().replace(/\s+/g," ").slice(0,14); }
+function sanitizeName(s){ return (s||"").trim().replace(/\s+/g," ").slice(0,30); }
 // entrada: {name, won, m, money}. Mejor: ganar manda; entre victorias, menos metros; si no, más dinero.
 function betterEntry(a, b){
   if (!b) return a; if (!a) return b;
@@ -598,7 +641,7 @@ async function lbGet(){
   if (!LB_ON()) return {scores: localBoard(), online:false};
   try {
     const r = await fetch(`https://api.jsonbin.io/v3/b/${LB.binId}/latest`,
-      {headers:{"X-Master-Key":LB.key}, cache:"no-store"});
+      {headers:{"X-Access-Key":LB.key}, cache:"no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
     const rec = d.record || {};
@@ -615,7 +658,7 @@ async function lbSubmit(entry){
   if (online){
     try {
       await fetch(`https://api.jsonbin.io/v3/b/${LB.binId}`,
-        {method:"PUT", headers:{"X-Master-Key":LB.key, "Content-Type":"application/json"},
+        {method:"PUT", headers:{"X-Access-Key":LB.key, "Content-Type":"application/json"},
          body:JSON.stringify({scores:merged})});
     } catch(e){}
   }
@@ -915,6 +958,10 @@ document.getElementById("start").addEventListener("click", startGame);
 document.getElementById("restart").addEventListener("click", startGame);
 document.getElementById("reg-btn").addEventListener("click", (e)=>{ e.stopPropagation(); registerScore(); });
 document.getElementById("reg-input").addEventListener("keydown", (e)=>{ if (e.key==="Enter") registerScore(); });
+document.getElementById("rank-config").addEventListener("click", (e)=>{ e.stopPropagation(); configureGlobalRanking(); });
+document.getElementById("rank-config-menu").addEventListener("click", (e)=>{ e.stopPropagation(); configureGlobalRanking(); });
+document.getElementById("rank-save").addEventListener("click", (e)=>{ e.stopPropagation(); saveGlobalRanking(); });
+document.getElementById("rank-cancel").addEventListener("click", (e)=>{ e.stopPropagation(); document.getElementById("rank-settings").classList.add("hidden"); });
 
 document.querySelectorAll(".bar-row").forEach(row => {
   row.addEventListener("click", e => {
