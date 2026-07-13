@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "scores": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !data.exists() || (newData.child('won').val() === true && data.child('won').val() !== true) || (newData.child('won').val() === data.child('won').val() && ((newData.child('won').val() === true && newData.child('m').val() <= data.child('m').val()) || (newData.child('won').val() !== true && newData.child('money').val() >= data.child('money').val()))))",
+        ".validate": "newData.hasChildren(['name', 'won', 'm', 'money', 'updatedAt'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+        },
+        "won": {
+          ".validate": "newData.isBoolean()"
+        },
+        "m": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        },
+        "money": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
