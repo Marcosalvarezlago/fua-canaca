@@ -48,9 +48,11 @@ menos metros; si nadie ha ganado aún, por más billetes). Para entrar al
 ranking, **escribe tu nombre y pulsa GUARDAR** al final de la partida —
 si no lo guardas, tu marca no se registra.
 
-El ranking es **global** (todos los jugadores comparten tabla) vía un bin de
-**jsonbin.io** configurado en `LB = { binId, key }` arriba del `<script>`.
-Con `LB` vacío, el ranking es local de cada dispositivo.
+El ranking es **global y automático**: todos los jugadores comparten la misma
+tabla mediante **Firebase Realtime Database**, con autenticación anónima y
+reglas de servidor. Nadie tiene que crear una cuenta ni configurar claves. Si
+el servicio no está disponible, el juego conserva temporalmente un ranking
+local en el dispositivo.
 
 ## ⌨️ Controles
 
